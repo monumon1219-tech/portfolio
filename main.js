@@ -15,7 +15,7 @@
 
   /* ---- Hero ---- */
   $("logo").textContent = S.profile.name;
-  /* ---- オープニング：スクロールで、散らばった図形が並び、言葉になり、ファーストビューへ ---- */
+  /* ---- オープニング：スクロールで、散らばった図形が並び、図形の部品に入れ替わって言葉に組み上がり、ファーストビューへ ---- */
   (function () {
     var hero = $("hero"), sticky = hero.querySelector(".hero-sticky");
     var grid = $("intro-grid"), stage = $("intro-stage"), wordEl = $("intro-word"), hint = $("scroll-hint");
@@ -57,50 +57,79 @@
     wordEl.setAttribute("aria-label", chars.join(""));
     var els = stage.children, spans = wordEl.children;
 
-    /* 図形 → 文字のつなぎ目：色の粒が集まって文字のモザイクになり、黒い文字に変わる */
-    var fx = $("intro-fx"), fctx = fx.getContext("2d"), dpr = 1, parts = [], N = 19;
-    var PCOL = [BLUE, BLUE, "#b44bff", "#ff5fd2", YEL, MINT, "#ff8a2a", RED, "#9a9aa6", INK];
+    /* 言葉の組み上がり：大きな1文字が縮み、マス目の上に図形の部品（四角・丸・棒・点）が左から順に置かれ、
+       部品が入れ替わりながら文字の形に近づいて、最後にくっきりした文字になる */
+    var fx = $("intro-fx"), fctx = fx.getContext("2d"), dpr = 1, mods = [], M = 5, F = 10;
+    var MCOL = ["#4a3df0", "#eef25f", "#e2575c", "#bdf0e2", "#b9f3a6", "#4a3df0", "#eef25f"];
+    function hash(a, b, c) { var n = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return n - Math.floor(n); }
     function sample() {
-      // 各文字を小さなキャンバスに描き、文字の内側にあるマスを粒の行き先にする
-      var c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true }), R = 104;
+      // 各文字を小さなキャンバスに描き、粗いマス（部品を置く場所）と細かいマス（仕上げの形）の両方で、文字のある場所を調べる
+      var c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true }), R = 100;
       c.width = c.height = R;
       var fam = getComputedStyle(wordEl).fontFamily, next = [];
-      seed = 97;
       chars.forEach(function (ch, si) {
         x.clearRect(0, 0, R, R);
         x.font = "900 " + (R * 0.97) + "px " + fam;
         x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillStyle = "#000";
         var m = x.measureText(ch), fa = m.fontBoundingBoxAscent || R * 0.8, fd = m.fontBoundingBoxDescent || R * 0.2;
         x.fillText(ch, R / 2, R / 2 + (fa - fd) / 2);
-        var d = x.getImageData(0, 0, R, R).data;
-        for (var gy = 0; gy < N; gy++) for (var gx = 0; gx < N; gx++) {
-          var px = Math.floor((gx + 0.5) / N * R), py = Math.floor((gy + 0.5) / N * R);
-          if (d[(py * R + px) * 4 + 3] < 120) continue;
-          var ang = rnd() * 6.283, rad = 0.35 + rnd() * 1.3;
-          next.push({ slot: si, u: (gx + 0.5) / N, v: (gy + 0.5) / N, ox: Math.cos(ang) * rad, oy: Math.sin(ang) * rad,
-            col: PCOL[Math.floor(rnd() * PCOL.length)], round: rnd() < 0.42, s0: 1.8 + rnd() * 2.6, d: rnd() });
+        var d = x.getImageData(0, 0, R, R).data, fine = [];
+        for (var fy = 0; fy < F; fy++) for (var fx2 = 0; fx2 < F; fx2++) {
+          var hit = 0;
+          for (var sy = 0; sy < 4; sy++) for (var sx = 0; sx < 4; sx++) {
+            var px = Math.floor((fx2 + (sx + .5) / 4) / F * R), py = Math.floor((fy + (sy + .5) / 4) / F * R);
+            if (d[(py * R + px) * 4 + 3] > 120) hit++;
+          }
+          fine.push(hit / 16);
+        }
+        for (var gy = 0; gy < M; gy++) for (var gx = 0; gx < M; gx++) {
+          var k = F / M, sum = 0, sub = [];
+          for (var yy = 0; yy < k; yy++) for (var xx = 0; xx < k; xx++) { var v = fine[(gy * k + yy) * F + gx * k + xx]; sum += v; sub.push(v); }
+          var cov = sum / (k * k);
+          if (cov < 0.14) continue;
+          next.push({ slot: si, gx: gx, gy: gy, cov: cov, sub: sub, k: k, r: hash(si + 1, gx + 3, gy + 7), r2: hash(si + 9, gx + 1, gy + 5) });
         }
       });
-      parts = next;
+      mods = next;
     }
     sample();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(sample);   // フォントが届いたら取り直す
+    // 文字 si が組み上がる進み具合（0：まだ → 1：できあがり）。左の文字から順に始まる
+    function localOf(p, si) { return clamp((p - 0.21 - si * (0.2 / Math.max(1, chars.length - 1))) / 0.15); }   // 散らばった図形が並び終わるころに、左の文字から始まる
     function drawParts(p) {
-      var t = clamp((p - 0.37) / 0.15), solid = clamp((p - 0.525) / 0.055);
       fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       fctx.clearRect(0, 0, vw, vh);
-      if (t <= 0 || solid >= 1) return;
-      var size = cell * 10, unit = size / N;
-      for (var i = 0; i < parts.length; i++) {
-        var q = parts[i], s = slots[q.slot], e = clamp((t - q.d * 0.38) / 0.62);
-        if (e <= 0) continue;
-        var o = 1 - Math.pow(1 - e, 3), k = 1 - o;
-        var w = unit * 0.94 * (1 + (q.s0 - 1) * k);
-        var x = s.x + (q.u + q.ox * k) * size, y = s.y + (q.v + q.oy * k) * size;
-        fctx.globalAlpha = Math.min(1, 0.12 + o * 1.1) * (1 - solid);
-        fctx.fillStyle = q.col;
-        if (q.round) { fctx.beginPath(); fctx.arc(x, y, w / 2, 0, 6.2832); fctx.fill(); }
-        else fctx.fillRect(x - w / 2, y - w / 2, w, w);
+      if (p <= 0.2 || p >= 0.62) return;
+      var size = cell * 10, u = size / M;
+      for (var i = 0; i < mods.length; i++) {
+        var q = mods[i], s = slots[q.slot], l = localOf(p, q.slot);
+        if (l <= q.r * 0.22 || l >= 1) continue;
+        var x = s.x + q.gx * u, y = s.y + q.gy * u, cx = x + u / 2, cy = y + u / 2;
+        var step = Math.floor(l * 8 + q.r2 * 3), h = hash(i + 1, step + 1, q.slot + 2), h2 = hash(i + 5, step + 3, 11);
+        var fade = 1 - clamp((l - 0.84) / 0.16), pop = clamp((l - q.r * 0.22) / 0.08);
+        fctx.globalAlpha = fade * pop;
+        if (l > 0.66) {                               // 仕上げ：細かいマスで、文字の形に近づける
+          fctx.fillStyle = INK;
+          var w = u / q.k;
+          for (var n = 0; n < q.sub.length; n++) if (q.sub[n] > 0.42) fctx.fillRect(x + (n % q.k) * w - .3, y + Math.floor(n / q.k) * w - .3, w + .6, w + .6);
+          if (h < 0.16) { fctx.fillStyle = MCOL[Math.floor(h2 * MCOL.length)]; fctx.beginPath(); fctx.arc(cx, cy, u * 0.22, 0, 6.2832); fctx.fill(); }
+          continue;
+        }
+        if (h < 0.4) {                                // 黒い四角
+          fctx.fillStyle = INK; fctx.fillRect(x - .3, y - .3, u + .6, u + .6);
+        } else if (h < 0.64) {                        // 色の丸（ときどき大きい）
+          fctx.fillStyle = MCOL[Math.floor(h2 * MCOL.length)];
+          fctx.beginPath(); fctx.arc(cx, cy, u * (h2 > 0.8 ? 0.82 : 0.5), 0, 6.2832); fctx.fill();
+        } else if (h < 0.78) {                        // 黒い棒（縦か横）
+          fctx.fillStyle = INK;
+          if (h2 > 0.5) fctx.fillRect(x, y + u * .3, u, u * .4); else fctx.fillRect(x + u * .3, y, u * .4, u);
+        } else if (h < 0.88) {                        // 斜めの棒
+          fctx.strokeStyle = h2 > 0.6 ? MCOL[2] : INK; fctx.lineWidth = u * 0.36; fctx.lineCap = "butt";
+          fctx.beginPath(); if (h2 > 0.5) { fctx.moveTo(x, y); fctx.lineTo(x + u, y + u); } else { fctx.moveTo(x + u, y); fctx.lineTo(x, y + u); } fctx.stroke();
+        } else {                                      // 黒い丸と、角の小さな色の点
+          fctx.fillStyle = INK; fctx.beginPath(); fctx.arc(cx, cy, u * 0.5, 0, 6.2832); fctx.fill();
+          fctx.fillStyle = MCOL[Math.floor(h2 * MCOL.length)]; fctx.beginPath(); fctx.arc(x, y, u * 0.16, 0, 6.2832); fctx.fill();
+        }
       }
       fctx.globalAlpha = 1;
     }
@@ -137,20 +166,25 @@
       var p = total > 0 ? clamp((header.offsetHeight - hero.getBoundingClientRect().top) / total) : 1;
       var time = reduce ? 0 : t / 1000;
 
-      // ① 散らばった図形が、マス目の上に並んでいく
+      // ① 散らばった図形が、それぞれの文字の場所に集まって並ぶ
       for (var i = 0; i < els.length; i++) {
-        var q = pieces[i], s = slots[q.slot], a = ease(clamp((p - 0.03 - q.slot * 0.014) / 0.3)), k = 1 - a;
+        var q = pieces[i], s = slots[q.slot], a = ease(clamp((p - 0.02 - q.slot * 0.008) / 0.2)), k = 1 - a;
         var x = s.x + q.x * cell + (q.sx * vw + Math.sin(time * 0.6 + q.ph) * 10) * k + (vw / 2 - s.x - 5 * cell) * k;
         var y = s.y + q.y * cell + (q.sy * vh + Math.cos(time * 0.5 + q.ph) * 10) * k + (vh / 2 - s.y - 5 * cell) * k;
         els[i].style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) rotate(" + (q.rot * k).toFixed(1) + "deg) scale(" + (1 + (q.sc - 1) * k).toFixed(3) + ")";
+        // ② 並んだ図形は、その文字の部品が置かれはじめると入れ替わって消える（左の文字から順に）
+        els[i].style.opacity = (1 - clamp(localOf(p, q.slot) / 0.22)).toFixed(3);
       }
-      // ② 図形が言葉に変わる
-      //   大きな図形がほどけて色の粒になり、粒が文字の形に集まってから、黒い文字になる
-      stage.style.opacity = (1 - clamp((p - 0.37) / 0.07)).toFixed(3);
+      // ③ 部品が入れ替わりながら文字になる。できあがりは薄い色から濃くなる
+      for (var n = 0; n < spans.length; n++) {
+        spans[n].style.transform = "none";
+        spans[n].style.opacity = clamp((localOf(p, n) - 0.8) / 0.2).toFixed(3);
+      }
+      stage.style.display = ""; stage.style.opacity = "1";
       drawParts(p);
-      wordEl.style.opacity = clamp((p - 0.525) / 0.055).toFixed(3);
-      grid.style.opacity = (1 - clamp((p - 0.5) / 0.1)).toFixed(3);
-      // ③ 言葉が少し上がり、上に肩書き、下に説明が添えられる
+      wordEl.style.opacity = "1";
+      grid.style.opacity = (1 - clamp((p - 0.54) / 0.09)).toFixed(3);
+      // ④ 言葉が少し上がり、上に肩書き、下に説明が添えられる
       var out = ease(clamp((p - 0.64) / 0.22)), out2 = ease(clamp((p - 0.72) / 0.2));
       var shift = -out * Math.min(vh * 0.11, leadEl.offsetHeight * 0.55);
       wordEl.style.transform = "translateY(" + shift.toFixed(1) + "px)";
