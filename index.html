@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>牛山 門 ｜ アイデアを形にする</title>
+  <meta name="description" content="牛山 門のポートフォリオ。頭の中にあるイメージや世界観を、実際の形にする力で、クライアントの成果につながる企画とクリエイティブを制作しています。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Shippori+Mincho:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=1203v">
+</head>
+<body>
+
+
+  <header class="header">
+    <a class="logo" href="#top" id="logo"></a>
+    <nav class="nav" aria-label="ページ内メニュー">
+      <a href="#profile">プロフィール</a>
+      <a href="#showcase">作品</a>
+      <a href="#strength">強み</a>
+      <a href="#origin">原点</a>
+    </nav>
+  </header>
+
+  <main id="top">
+
+    <section class="hero" id="hero">
+      <div class="hero-sticky">
+        <!-- スクロールで進むファーストビュー：散らばった図形 → 並ぶ → 色の粒 → 言葉 → 肩書きと説明が添えられる -->
+        <div class="intro" id="intro">
+          <div class="intro-grid" id="intro-grid"></div>
+          <div class="intro-stage" id="intro-stage" aria-hidden="true"></div>
+          <canvas class="intro-fx" id="intro-fx" aria-hidden="true"></canvas>
+          <p class="intro-label mono" id="hero-label"></p>
+          <h1 class="intro-word" id="intro-word"></h1>
+          <p class="intro-lead" id="hero-lead"></p>
+          <p class="scroll-hint mono" id="scroll-hint">SCROLL<i></i></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="profile">
+      <div class="section-head">
+        <h2 class="en">Profile</h2>
+        <p class="ja">プロフィール</p>
+      </div>
+      <div class="profile" id="profile-body"></div>
+    </section>
+
+    <section class="showcase" id="showcase">
+      <div class="showcase-head">
+        <div class="section-head">
+          <h2 class="en">Showcase</h2>
+          <p class="ja" id="showcase-title"></p>
+        </div>
+        <div class="showcase-ctrl">
+          <span class="mono" id="showcase-count"></span>
+          <button type="button" id="showcase-prev" aria-label="前の作品"><i></i></button>
+          <button type="button" id="showcase-next" aria-label="次の作品"><i></i></button>
+        </div>
+      </div>
+      <div class="strip" id="strip" tabindex="0" aria-label="作品の一覧。左右の矢印キーやドラッグで送れます"></div>
+      <div class="showcase-caption">
+        <p class="mono" id="showcase-tag"></p>
+        <p class="showcase-name" id="showcase-name"></p>
+        <a class="more" id="showcase-link" target="_blank" rel="noopener" hidden>見る<i></i></a>
+      </div>
+    </section>
+
+    <section class="section tinted" id="strength">
+      <div class="section-head">
+        <h2 class="en">Strength</h2>
+        <p class="ja">強み</p>
+      </div>
+      <div class="overview" id="strength-overview"></div>
+      <div class="strength-block" id="s1">
+        <p class="mono strength-no">Strength 01</p>
+        <div class="strength-intro">
+          <h3 id="strength-title"></h3>
+          <p id="strength-body"></p>
+        </div>
+        <p class="mono steps-label" id="steps-label"></p>
+        <ol class="steps" id="strength-steps"></ol>
+        <div class="mind reveal" id="strength-mind"></div>
+      </div>
+      <div class="strength-2" id="s2"></div>
+    </section>
+
+    <section class="section" id="origin">
+      <div class="section-head">
+        <h2 class="en">Origin</h2>
+        <p class="ja">原点</p>
+      </div>
+      <div id="origin-content"></div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p class="mono" id="footer-text"></p>
+  </footer>
+
+  <script src="content.js?v=1203v"></script>
+  <script src="main.js?v=1203v"></script>
+</body>
+</html>
