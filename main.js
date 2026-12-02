@@ -318,11 +318,22 @@
     function roll() {
       rollTick = false;
       var horiz = window.matchMedia("(max-width: 900px)").matches, g = grid.getBoundingClientRect();
+      // 端まで来ているときは、その側のぼかしを外す（最初の作品や最後の作品が欠けて見えないように）
+      var pos = horiz ? grid.scrollLeft : grid.scrollTop, max = horiz ? grid.scrollWidth - grid.clientWidth : grid.scrollHeight - grid.clientHeight;
+      if (!grid._prog) {                                                          // スマホ用：いま一覧のどのあたりかを示す細い線
+        grid._prog = document.createElement("div"); grid._prog.className = "sc-prog"; grid._prog.setAttribute("aria-hidden", "true");
+        grid._prog.innerHTML = "<i></i>"; grid.parentNode.insertBefore(grid._prog, grid.nextSibling);
+      }
+      var vis = grid.clientWidth / Math.max(1, grid.scrollWidth);
+      grid._prog.style.setProperty("--w", (Math.min(1, vis) * 100).toFixed(2) + "%");
+      grid._prog.style.setProperty("--x", (max > 0 ? Math.min(1, Math.max(0, pos / max)) * (1 - vis) * 100 : 0).toFixed(2) + "%");
+      grid.classList.toggle("at-start", pos <= 12); grid.classList.toggle("at-end", pos >= max - 12);
       var mid = horiz ? g.left + g.width / 2 : g.top + g.height / 2, half = (horiz ? g.width : g.height) / 2;
       for (var i = 0; i < thumbs.length; i++) {
         var r = thumbs[i].getBoundingClientRect(), c = horiz ? r.left + r.width / 2 : r.top + r.height / 2;
         var t = (c - mid) / half; t = t < -1.35 ? -1.35 : t > 1.35 ? 1.35 : t;
         var a = Math.abs(t), e = a < .78 ? 0 : (a - .78) / .5;                       // 見えている3段は正面のまま。その外へ出るところで回り込ませる
+        if (horiz) e = 0;                                                         // スマホの横1列は、傾けたり薄くしたりせず、そのまま端で切る
         var st = thumbs[i].style;
         st.setProperty("--rx", (horiz ? 0 : -t * e * 62).toFixed(1) + "deg");
         st.setProperty("--ry", (horiz ? t * e * 62 : 0).toFixed(1) + "deg");
@@ -347,6 +358,9 @@
     window.addEventListener("load", reqRoll);
     show(0, false);
     fitRows();
+    // 一覧は、必ず先頭（01 が左端まで全部見える位置）から始める
+    var toStart = function () { grid.scrollLeft = 0; grid.scrollTop = 0; reqRoll(); };
+    toStart(); window.addEventListener("load", toStart); setTimeout(toStart, 400);
     roll();
   })();
 

@@ -1451,3 +1451,29 @@ a { color: inherit; text-decoration: none; }
 }
 /* 白い枠の上の作品名：もう少し黒く（真っ黒と前のグレーの中間） */
 .sc-top h3 { color: #26262c; }
+
+/* 作品の一覧（スマホ）：先頭にいるときは左のぼかしを、末尾にいるときは右のぼかしを外す */
+@media (max-width: 900px) {
+  .sc-grid { padding-left: 4px; padding-right: 4px; }
+  .sc-grid.at-start { -webkit-mask-image: linear-gradient(90deg, #000 0, #000 93%, transparent 100%); mask-image: linear-gradient(90deg, #000 0, #000 93%, transparent 100%); }
+  .sc-grid.at-end { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 100%); mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 100%); }
+  .sc-grid.at-start.at-end { -webkit-mask-image: none; mask-image: none; }
+}
+
+/* 作品の一覧（スマホ）：先頭は 01 の左端がぴったり見える位置で止まる */
+@media (max-width: 900px) { .sc-grid { scroll-padding-left: 4px; scroll-padding-right: 4px; } }
+
+/* 作品の一覧（スマホ）：端のぼかしをやめる。作品はそのまま画面の端で切れる */
+@media (max-width: 900px) {
+  .sc-grid, .sc-grid.at-start, .sc-grid.at-end, .sc-grid.at-start.at-end { -webkit-mask-image: none; mask-image: none; }
+}
+
+/* 作品の一覧（スマホ）：いつも3つがぴったり収まり、途中で切れた作品が見えないようにする。下に位置を示す細い線 */
+.sc-prog { display: none; }
+@media (max-width: 900px) {
+  .sc-grid { container-type: inline-size; scroll-snap-type: x mandatory; padding: 6px 4px 12px; scroll-padding-left: 4px; scroll-padding-right: 4px; }
+  .sc-grid-in { gap: 8px; }
+  .sc-thumb { flex: 0 0 calc((100cqw - 16px) / 3); width: calc((100cqw - 16px) / 3); max-width: none; scroll-snap-align: start; }
+  .sc-prog { display: block; position: relative; height: 2px; margin: 2px 4px 14px; border-radius: 2px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+  .sc-prog i { position: absolute; top: 0; bottom: 0; left: var(--x, 0%); width: var(--w, 20%); border-radius: 2px; background: rgba(255, 255, 255, .85); }
+}
