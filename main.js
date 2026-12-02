@@ -207,119 +207,125 @@
     requestAnimationFrame(loop);
   })();
 
-  /* ---- Showcase：中央の1枚が大きく、左右に小さな作品がすき間なく並ぶ帯 ---- */
+  /* ---- Showcase：左に作品の一覧、右に選んだ作品の中身（スクロールで2枚目・3枚目…を見る） ---- */
   (function () {
-    var items = S.showcase.items, strip = $("strip"), n = items.length;
+    var items = S.showcase.items, sec = $("showcase"), n = items.length;
     $("showcase-title").textContent = S.showcase.title;
     // 枠の中身がずれたら、すぐ元の位置に戻す（overflow: clip が効かない古いブラウザ向けの保険）
-    $("showcase").addEventListener("scroll", function () { if (this.scrollTop || this.scrollLeft) { this.scrollTop = 0; this.scrollLeft = 0; } });
-    strip.innerHTML = items.map(function (it, i) {
-      var inner = it.video
-        ? '<video src="' + esc(it.video) + '"' + (it.image ? ' poster="' + esc(it.image) + '"' : "") + ' muted loop playsinline preload="metadata"></video>'
-        : media(it.image, it.title, it.tag || "WORK", i);
-      return '<button type="button" class="strip-item' + (it.fit === "contain" ? " fit-contain" : "") + '" aria-label="' + esc(it.title) + '">' + inner + '</button>';
-    }).join("");
-    var els = Array.prototype.slice.call(strip.children);
-    function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+    sec.addEventListener("scroll", function () { if (this.scrollTop || this.scrollLeft) { this.scrollTop = 0; this.scrollLeft = 0; } });
+    var extra = S.showcase.placeholderSlides == null ? 3 : S.showcase.placeholderSlides;     // 2枚目以降がまだ無い作品に置く、仮の枠の数
+    var split = document.createElement("div"); split.className = "sc-split";
+    split.innerHTML =
+      '<div class="sc-left"><div class="sc-grid" id="sc-grid" role="listbox" aria-label="作品の一覧"><div class="sc-grid-in">' +
+        items.map(function (it, i) {
+          return '<button type="button" class="sc-thumb" role="option" data-i="' + i + '" aria-label="' + esc(it.title) + '">' +
+            media(it.image, it.title, it.tag || "WORK", i) + '<span class="sc-no">' + String(i + 1).padStart(2, "0") + '</span></button>';
+        }).join("") + '</div></div></div>' +
+      // 右：SNSの投稿のような白い枠。上に作品名、中に画像（ここをスクロール）、下に位置の点と操作アイコン
+      '<div class="sc-right"><div class="sc-phone">' +
+        '<header class="sc-top" id="sc-top" aria-live="polite"></header>' +
+        '<div class="sc-body"><div class="sc-view" id="sc-view" tabindex="0"></div>' +
+          '<button type="button" class="sc-nav prev" id="sc-prev" aria-label="前の画像"><i></i></button><button type="button" class="sc-nav next" id="sc-next" aria-label="次の画像"><i></i></button></div>' +
+        '<footer class="sc-foot" aria-hidden="true"><span class="sc-dots" id="sc-dots"></span>' +
+          '<span class="sc-acts"><svg viewBox="0 0 30 28"><path class="heart" d="M15 26 C4 18 1.500 12.500 1.500 8.500 A6.800 6.800 0 0 1 15 6.200 A6.800 6.800 0 0 1 28.500 8.500 C28.500 12.500 26 18 15 26 Z"/></svg>' +
+          '<svg viewBox="0 0 28 28"><path d="M25.500 13.500 a11.500 11.500 0 1 0 -5.200 9.600 l5.600 1.700 -1.700 -5.300 A11.400 11.400 0 0 0 25.500 13.500 Z"/></svg>' +
+          '<svg viewBox="0 0 28 28"><path d="M4 12 v-2.500 a3.500 3.500 0 0 1 3.500 -3.500 h14 l-4 -4 M21.500 6 l-4 4 M24 16 v2.500 a3.500 3.500 0 0 1 -3.500 3.500 h-14 l4 4 M6.500 22 l4 -4"/></svg>' +
+          '<svg viewBox="0 0 28 28"><path d="M2.500 3.500 h23 l-9.500 21.500 -3.800 -12.300 Z M12.200 12.700 L25.500 3.500"/></svg></span>' +
+          '<svg class="sc-save" viewBox="0 0 24 28"><path d="M3 2.500 h18 v23 l-9 -7.300 -9 7.300 Z"/></svg></footer>' +
+      '</div></div>';
+    // 見出しは左の列の上に置く。前の帯・矢印・下の作品名は使わない
+    var head = sec.querySelector(".showcase-head");
+    sec.appendChild(split);
+    split.firstChild.insertBefore(head, split.firstChild.firstChild);
+    ["strip", "showcase-prev", "showcase-next", "showcase-count"].forEach(function (id) { var el = $(id); if (el) el.style.display = "none"; });
+    var cap = sec.querySelector(".showcase-caption"); if (cap) cap.style.display = "none";
 
-    var pos = Math.min(Math.floor((n - 1) / 2), n - 1), target = pos, active = -1;   // pos は小数つきの「いま中央にある位置」
-    var H = 0, WC = 0, HS = 0, WS = 0, GAP = 8, dragging = false, dragX = 0, dragPos = 0, moved = 0;
-
-    function measure() {
-      var h = strip.clientHeight;
-      H = h * 0.93; WC = Math.min(H * 0.8, strip.clientWidth * 0.82); if (WC < H * 0.8) H = WC / 0.8;   // 中央：4:5 の投稿画像がそのまま収まる大きさ
-      HS = H * 0.36; WS = HS * 0.8;          // 左右：小さな縦長
-      GAP = Math.max(6, h * 0.02);           // 作品どうしのすき間
+    var grid = $("sc-grid"), view = $("sc-view"), thumbs = Array.prototype.slice.call(grid.querySelectorAll(".sc-thumb")), active = -1;
+    function slidesOf(it) {
+      var list = [it.image].concat(it.slides || []);                 // slides：2枚目以降の画像（content.js で追加）
+      var out = list.map(function (src) { return { src: src }; });
+      if (!(it.slides && it.slides.length)) for (var k = 0; k < extra; k++) out.push({ src: "" });
+      return out;
     }
-    function sizeOf(i) {
-      var d = Math.min(1, Math.abs(i - pos)), e = d * d * (3 - 2 * d);
-      return { w: WC + (WS - WC) * e, h: H + (HS - H) * e, e: e };
+    function show(i, user) {
+      if (i === active) return;
+      active = i;
+      var it = items[i], sl = slidesOf(it);
+      thumbs.forEach(function (t, q) { t.classList.toggle("is-active", q === i); t.setAttribute("aria-selected", q === i ? "true" : "false"); });
+      sec.style.setProperty("--hue", (it.hue != null ? it.hue : (i * 47) % 360) + "deg");
+      view.classList.remove("in"); void view.offsetWidth;
+      $("sc-top").innerHTML = '<p class="sc-tag">' + esc(it.tag || "") + '</p><h3>' + esc(it.title || "") + '</h3>' +
+        (it.link ? '<a class="more" href="' + esc(it.link) + '" target="_blank" rel="noopener">見る<i></i></a>' : '');
+      $("sc-dots").innerHTML = sl.map(function (s, k) { return '<i' + (k === 0 ? ' class="on"' : '') + '></i>'; }).join("");
+      view.innerHTML =
+        sl.map(function (s, k) {
+          return '<figure class="sc-slide' + (it.fit === "contain" && k === 0 ? " fit-contain" : "") + (s.src ? "" : " is-empty") + '">' +
+            '<span class="sc-badge">' + (k + 1) + '</span>' +
+            (s.src ? '<img src="' + esc(s.src) + '" alt="' + esc(it.title) + "（" + (k + 1) + '枚目）" loading="' + (k ? "lazy" : "eager") + '">'
+                   : '<span class="sc-empty">' + (k + 1) + ' 枚目<small>あとで追加</small></span>') + '</figure>';
+        }).join("") +
+        '<p class="sc-end">' + sl.length + ' 枚</p>';
+      view.scrollTop = 0; view.scrollLeft = 0;
+      view.classList.add("in");
+      syncSlide(); syncBand();
+      if (user && window.matchMedia("(max-width: 900px)").matches) split.querySelector(".sc-right").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
-    function render() {
-      var sizes = [], cum = [], x = 0, i;
-      for (i = 0; i < n; i++) { sizes.push(sizeOf(i)); x += GAP * (1 + (1 - sizes[i].e) * 1.4) / 2; cum.push(x + sizes[i].w / 2); x += sizes[i].w + GAP * (1 + (1 - sizes[i].e) * 1.4) / 2; }
-      var lo = Math.floor(pos), hi = Math.min(n - 1, lo + 1), f = pos - lo;
-      var focus = cum[lo] + (cum[hi] - cum[lo]) * f, cx = strip.clientWidth / 2, cy = strip.clientHeight / 2;
-      for (i = 0; i < n; i++) {
-        var s = sizes[i], st = els[i].style;
-        st.width = s.w.toFixed(1) + "px"; st.height = s.h.toFixed(1) + "px";
-        st.transform = "translate3d(" + (cx + cum[i] - focus - s.w / 2).toFixed(1) + "px," + (cy - s.h / 2).toFixed(1) + "px,0)";
-        st.opacity = "1";
-        st.zIndex = s.e < 0.5 ? 2 : 1;
+    grid.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest(".sc-thumb") : null;
+      if (b) show(+b.getAttribute("data-i"), true);
+    });
+    // 右の中をスクロールしはじめたら、「SCROLL」の案内を消す
+    // 右の中は、横にスワイプして1枚ずつ送る（矢印ボタンと左右キーでも送れる）
+    function cur() { return Math.round(view.scrollLeft / Math.max(1, view.clientWidth)); }
+    function goSlide(k) {
+      var n2 = view.querySelectorAll(".sc-slide").length; k = Math.max(0, Math.min(n2 - 1, k));
+      view.scrollTo({ left: k * view.clientWidth, behavior: "smooth" });
+    }
+    function syncSlide() {
+      var k = cur(), n2 = view.querySelectorAll(".sc-slide").length;
+      Array.prototype.forEach.call($("sc-dots").children, function (dEl, q) { dEl.className = q === k ? "on" : ""; });
+      $("sc-prev").hidden = k <= 0; $("sc-next").hidden = k >= n2 - 1;
+    }
+    view.addEventListener("scroll", syncSlide, { passive: true });
+    $("sc-prev").addEventListener("click", function () { goSlide(cur() - 1); });
+    $("sc-next").addEventListener("click", function () { goSlide(cur() + 1); });
+    view.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); goSlide(cur() + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); goSlide(cur() - 1); }
+    });
+    window.addEventListener("resize", function () { syncSlide(); syncBand(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncBand);
+    // 上の帯（タグと作品名）と下の帯（点とアイコン）を、いつも同じ高さにする（作品名が2行になったら下も合わせる）
+    function syncBand() {
+      var top = $("sc-top"), foot = sec.querySelector(".sc-foot"); if (!top || !foot) return;
+      foot.style.height = ""; var h = Math.max(top.offsetHeight, 64);
+      foot.style.height = h + "px";
+    }
+    // 一覧の端で絵がぶつ切りにならないよう、ドラム（円筒）のように回り込ませる：
+    // 中央の段は正面、上下の端へ行くほど奥へ傾いて小さく・薄くなる（スマホの横1列では左右に同じ動き）
+    var rollTick = false;
+    function roll() {
+      rollTick = false;
+      var horiz = window.matchMedia("(max-width: 900px)").matches, g = grid.getBoundingClientRect();
+      var mid = horiz ? g.left + g.width / 2 : g.top + g.height / 2, half = (horiz ? g.width : g.height) / 2;
+      for (var i = 0; i < thumbs.length; i++) {
+        var r = thumbs[i].getBoundingClientRect(), c = horiz ? r.left + r.width / 2 : r.top + r.height / 2;
+        var t = (c - mid) / half; t = t < -1.35 ? -1.35 : t > 1.35 ? 1.35 : t;
+        var a = Math.abs(t), e = a < .45 ? 0 : (a - .45) / .9;                       // 中央あたりは動かさず、端に近づいてから効かせる
+        var st = thumbs[i].style;
+        st.setProperty("--rx", (horiz ? 0 : -t * e * 62).toFixed(1) + "deg");
+        st.setProperty("--ry", (horiz ? t * e * 62 : 0).toFixed(1) + "deg");
+        st.setProperty("--sc", (1 - e * e * .2).toFixed(3));
+        st.setProperty("--op", (1 - e * e * .85).toFixed(3));
       }
-      var a = clamp(Math.round(pos), 0, n - 1);
-      if (a !== active) {
-        active = a;
-        els.forEach(function (el, q) {
-          el.classList.toggle("is-active", q === active);
-          var v = el.querySelector("video");
-          if (v) { if (q === active) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }
-        });
-        var it = items[active];
-        // 作品が替わるたびに、背景の光の色相をずらす（content.js の hue で作品ごとに指定もできる）
-        $("showcase").style.setProperty("--hue", (it.hue != null ? it.hue : (active * 47) % 360) + "deg");
-        $("showcase").style.setProperty("--pos", (n > 1 ? active / (n - 1) * 100 : 0).toFixed(1) + "%");   // 虹の帯のどのあたりを見せるか
-        $("showcase-tag").textContent = it.tag || "";
-        $("showcase-name").textContent = it.title || "";
-        $("showcase-count").innerHTML = '<b>' + String(active + 1).padStart(2, "0") + '</b><em></em><span>' + String(n).padStart(2, "0") + '</span>';
-        var link = $("showcase-link");
-        link.hidden = !it.link;
-        if (it.link) link.href = it.link;
-        captionFx();
-      }
     }
-    // 作品名が替わるとき：少し小さい状態から、なめらかに拡大しながら現れる
-    var capEl = $("showcase").querySelector(".showcase-caption"), capFirst = true;
-    function captionFx() {
-      if (capFirst) { capFirst = false; return; }                 // ページを開いた最初の1回は動かさない
-      [$("showcase-tag"), $("showcase-name")].forEach(function (el) {
-        el.classList.remove("cap-zoom"); void el.offsetWidth; el.classList.add("cap-zoom");   // 動きを最初からやり直す
-      });
-    }
-    function tick() {
-      if (!dragging && Math.abs(target - pos) > 0.001) { pos += (target - pos) * 0.14; render(); }
-      else if (!dragging && pos !== target) { pos = target; render(); }
-      requestAnimationFrame(tick);
-    }
-    function go(i) { target = clamp(Math.round(i), 0, n - 1); }
-
-    // ドラッグ（指でもマウスでも）で左右に送る
-    strip.addEventListener("pointerdown", function (e) {
-      dragging = true; dragX = e.clientX; dragPos = pos; moved = 0;
-      strip.classList.add("dragging");
-    });
-    window.addEventListener("pointermove", function (e) {
-      if (!dragging) return;
-      var dx = e.clientX - dragX;
-      moved = Math.max(moved, Math.abs(dx));
-      pos = clamp(dragPos - dx / (WS * 1.6), -0.3, n - 0.7);
-      render();
-    });
-    window.addEventListener("pointerup", function () {
-      if (!dragging) return;
-      dragging = false; strip.classList.remove("dragging");
-      go(pos);
-    });
-    els.forEach(function (el, i) {
-      el.addEventListener("click", function () { if (moved < 6) go(i); });
-    });
-    // トラックパッドの横スクロール
-    var wheelAcc = 0;
-    strip.addEventListener("wheel", function (e) {
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-      e.preventDefault();
-      wheelAcc += e.deltaX;
-      if (Math.abs(wheelAcc) > 60) { go(target + (wheelAcc > 0 ? 1 : -1)); wheelAcc = 0; }
-    }, { passive: false });
-    strip.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowRight") go(target + 1);
-      if (e.key === "ArrowLeft") go(target - 1);
-    });
-    $("showcase-prev").addEventListener("click", function () { go(target - 1); });
-    $("showcase-next").addEventListener("click", function () { go(target + 1); });
-    window.addEventListener("resize", function () { measure(); render(); });
-    measure(); render();
-    requestAnimationFrame(tick);
+    var reqRoll = function () { if (!rollTick) { rollTick = true; requestAnimationFrame(roll); } };
+    grid.addEventListener("scroll", reqRoll, { passive: true });
+    window.addEventListener("scroll", reqRoll, { passive: true });
+    window.addEventListener("resize", reqRoll);
+    window.addEventListener("load", reqRoll);
+    show(0, false);
+    roll();
   })();
 
   /* ---- Strength ---- */
@@ -770,5 +776,105 @@
     window.addEventListener("pointermove", function (e) { at(e.clientX, e.clientY); }, { passive: true });
     window.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (t) at(t.clientX, t.clientY); }, { passive: true });
     window.addEventListener("touchstart", function (e) { var t = e.touches[0]; if (t) at(t.clientX, t.clientY); }, { passive: true });
+  })();
+  // 原点の背景：マス目の上で、四角・丸・棒などの部品がちらついて入れ替わる（最初の画面の、文字になる途中と同じ部品）
+  (function () {
+    var og = $("origin"); if (!og) return;
+    var cv = document.createElement("canvas"); cv.className = "og-glitch"; cv.setAttribute("aria-hidden", "true");
+    og.insertBefore(cv, og.firstChild);
+    var ctx = cv.getContext("2d"), W = 0, H = 0, d = 1, u = 44, keep = [], visible = false, last = 0;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var COL = ["#4a3df0", "#eef25f", "#e2575c", "#bdf0e2", "#b9f3a6", "#4a3df0", "#ff8a3c"], GREY = "#6b6f79", INK2 = "#17171c";
+    var hash = function (a, b, c) { var n = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return n - Math.floor(n); };
+    var resize = function () {
+      d = Math.min(window.devicePixelRatio || 1, 1.5); W = og.clientWidth; H = og.clientHeight;
+      cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+      u = Math.max(30, Math.min(52, W / 26));
+      // 文字や絵のある場所は避ける（読みやすさを守る）
+      var r0 = og.getBoundingClientRect(); keep = [];
+      Array.prototype.forEach.call(og.querySelectorAll(".section-head, .strength-intro h3, .strength-text p, .gallery figure"), function (el) {
+        var r = el.getBoundingClientRect(), pad = u * .6;
+        keep.push([r.left - r0.left - pad, r.top - r0.top - pad, r.right - r0.left + pad, r.bottom - r0.top + pad]);
+      });
+    };
+    var blocked = function (x, y) {
+      for (var i = 0; i < keep.length; i++) { var k = keep[i]; if (x + u > k[0] && x < k[2] && y + u > k[1] && y < k[3]) return true; }
+      return false;
+    };
+    var lastY = window.scrollY, vel = 0, inten = 0.15, tacc = 0, prevNow = 0;
+    // 図形をひとつ描く。乱れが強いときは、赤と水色に少しずれた像を先に重ねる（色ずれ）
+    function shape(kind, x, y, w, h, col, split) {
+      var pass = split > 0 ? [[-split, "#ff3b6b", .55], [split, "#3be0ff", .55], [0, col, 1]] : [[0, col, 1]], a0 = ctx.globalAlpha;
+      for (var i = 0; i < pass.length; i++) {
+        var ox = pass[i][0]; ctx.globalAlpha = a0 * pass[i][2];
+        if (kind === 0) { ctx.fillStyle = pass[i][1]; ctx.fillRect(x + ox, y, w, h); }
+        else if (kind === 1) { ctx.fillStyle = pass[i][1]; ctx.beginPath(); ctx.arc(x + ox + w / 2, y + h / 2, w / 2, 0, 6.2832); ctx.fill(); }
+        else { ctx.strokeStyle = pass[i][1]; ctx.lineWidth = u * .36; ctx.beginPath(); if (kind === 2) { ctx.moveTo(x + ox, y); ctx.lineTo(x + ox + w, y + h); } else { ctx.moveTo(x + ox + w, y); ctx.lineTo(x + ox, y + h); } ctx.stroke(); }
+      }
+      ctx.globalAlpha = a0;
+    }
+    function draw(now) {
+      var r = og.getBoundingClientRect(), vh = window.innerHeight;
+      // 激しさ：セクションを下へ進むほど強くなり、スクロールしている最中はさらに強まる
+      var prog = Math.max(0, Math.min(1, (vh * .6 - r.top) / Math.max(1, r.height - vh * .5)));
+      var dy = Math.abs(window.scrollY - lastY); lastY = window.scrollY;
+      vel = vel * .78 + Math.min(1, dy / 28) * .22;
+      var target = Math.min(1, .12 + prog * .88 + vel * .6); inten += (target - inten) * .25;
+      var I = inten, dt = prevNow ? Math.min(.2, (now - prevNow) / 1000) : 0; prevNow = now;
+      tacc += dt * (1 + I * 3.2 + vel * 4);                                  // 時間の進みも速くなる
+      var t = tacc;
+      ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
+      var y0 = Math.max(0, Math.floor((-r.top - u) / u)), y1 = Math.min(Math.ceil(H / u), Math.ceil((vh - r.top + u) / u)), cols = Math.ceil(W / u);
+      var split = I > .35 ? u * .1 * (I - .35) / .65 * (1 + vel) : 0;
+      for (var cy = y0; cy < y1; cy++) for (var cx = 0; cx < cols; cx++) {
+        var x = cx * u, y = cy * u;
+        if (blocked(x, y)) continue;
+        var zone = hash(cx >> 2, cy >> 2, Math.floor(t / 1.1 + hash(cx >> 2, cy >> 2, 5) * 3)), busy = zone > .7 - .5 * I;
+        var sp = .16 + hash(cx, cy, 9) * .5, step = Math.floor(t / sp), h = hash(cx + 1, cy + 1, step), h2 = hash(cx + 7, cy + 3, step + 11);
+        var lim = busy ? .3 + .42 * I : .03 + .2 * I;
+        if (h > lim) continue;
+        var k = h / lim, big = h2 > 1 - .1 * I ? 2 : 1, w = u * big;         // ときどき2マスぶんの大きな部品
+        ctx.globalAlpha = (busy ? .9 : .55) + .1 * I;
+        if (k < .3) shape(0, x, y, w, w, h2 > .8 ? INK2 : GREY, split);
+        else if (k < .56) shape(1, x - (h2 > .85 ? u * .3 : 0), y - (h2 > .85 ? u * .3 : 0), w * (h2 > .85 ? 1.6 : 1), w * (h2 > .85 ? 1.6 : 1), COL[Math.floor(h2 * COL.length)], split * .6);
+        else if (k < .72) { var c2 = h2 > .5 ? GREY : COL[Math.floor(h2 * 2 * COL.length) % COL.length]; if (h2 > .25 && h2 < .75) shape(0, x, y + u * .3, w, u * .4, c2, split); else shape(0, x + u * .3, y, u * .4, w, c2, split); }
+        else if (k < .84) shape(h2 > .5 ? 2 : 3, x, y, w, w, h2 > .5 ? COL[2] : GREY, split);
+        else if (k < .94) shape(0, x, y, w, w, COL[Math.floor(h2 * COL.length)], split);
+        else { shape(1, x, y, w, w, GREY, split * .6); ctx.fillStyle = COL[Math.floor(h2 * COL.length)]; ctx.beginPath(); ctx.arc(x, y, u * .17, 0, 6.2832); ctx.fill(); }
+      }
+      // 横に走る色の帯：激しくなるほど本数が増え、太さもばらつく
+      var gs = Math.floor(t / .22), nLine = 1 + Math.floor(I * 7);
+      for (var n = 0; n < nLine; n++) {
+        if (hash(gs, n, 1) < .55 - .35 * I) continue;
+        var gy = (y0 + hash(gs, n, 2) * (y1 - y0)) * u, gx = hash(gs, n, 3) * W * .8, gw = (2 + hash(gs, n, 4) * (6 + 14 * I)) * u, gh = u * (.08 + hash(gs, n, 6) * .22 * (1 + I));
+        var hit = false;                                                  // 文字や絵にかかる帯は出さない
+        for (var q = 0; q < keep.length; q++) { var kk = keep[q]; if (gx + gw > kk[0] && gx < kk[2] && gy + gh > kk[1] && gy < kk[3]) { hit = true; break; } }
+        if (hit) continue;
+        ctx.globalAlpha = .55 + .35 * I; ctx.fillStyle = hash(gs, n, 5) > .7 ? INK2 : COL[Math.floor(hash(gs, n, 7) * COL.length)]; ctx.fillRect(gx, gy, gw, gh);
+      }
+      // 画面のずれ：描いた絵の一部を横に切ってずらす（強いときだけ）
+      if (I > .45) {
+        var ts = Math.floor(t / .16), nTear = Math.floor((I - .45) * 7 + vel * 4);
+        ctx.globalAlpha = 1;
+        for (var m = 0; m < nTear; m++) {
+          if (hash(ts, m, 21) < .45) continue;
+          var sy = (y0 * u) + hash(ts, m, 22) * (y1 - y0) * u, sh = u * (.3 + hash(ts, m, 23) * 1.6), dx = (hash(ts, m, 24) - .5) * u * 3 * I;
+          try { ctx.drawImage(cv, 0, Math.round(sy * d), cv.width, Math.round(sh * d), dx, sy, W, sh); } catch (e) {}
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    function loop(now) {
+      if (visible && now - last > 70 - 38 * inten) { last = now; draw(now); }       // 少し間引いて、かくかくした動きにする（激しいときは細かく）
+      requestAnimationFrame(loop);
+    }
+    resize(); draw(0);
+    window.addEventListener("resize", function () { resize(); draw(performance.now()); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { resize(); });
+    window.addEventListener("load", function () { resize(); });
+    setTimeout(resize, 1500);
+    if (reduce) return;
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) resize(); }).observe(og); else visible = true;
+    requestAnimationFrame(loop);
   })();
 })();

@@ -1197,3 +1197,207 @@ a { color: inherit; text-decoration: none; }
 @keyframes capZoom { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
 .showcase-caption .cap-fx { display: none; }
 @media (prefers-reduced-motion: reduce) { .cap-zoom { animation: none; } }
+
+/* ================= 区切り：線とボックスで、どこに何があるかを分かりやすくする ================= */
+/* セクションの始まりに、端から端までの線を引く（プロフィール・原点） */
+#profile, #origin { position: relative; }
+#profile::before, #origin::before { content: ""; position: absolute; top: 0; left: var(--pad); right: var(--pad); height: 1px; background: var(--ink); }
+#origin { margin-top: clamp(40px, 6vw, 88px); padding-top: clamp(56px, 8vw, 110px); }
+/* プロフィール：写真の段と、名前・経歴の段を線で分ける */
+.profile.pf-body { border-top: 1px solid rgba(23, 23, 28, .18); padding-top: clamp(28px, 4vw, 52px); }
+/* 強み：Strength 01 と 02 を、それぞれ枠で囲んだボックスにする（中は透けたままなので、背景の図形は見える） */
+#strength.tinted #s1, #strength.tinted #s2 { border: 1px solid rgba(23, 23, 28, .2); border-radius: var(--radius); }
+#strength.tinted #s2 { margin-top: clamp(20px, 3vw, 40px); }
+/* 原点：文章と絵のあいだを線で分ける */
+#origin .gallery { border-top: 1px solid rgba(23, 23, 28, .18); padding-top: clamp(28px, 4vw, 52px); }
+/* プロフィールの始まりの線はなくす */
+#profile::before { display: none; }
+/* 原点：文章と絵のあいだの線もなくす */
+#origin .gallery { border-top: 0; padding-top: 0; }
+/* 原点の始まりの線もなくす（線のために変えた余白も元に戻す） */
+#origin::before { display: none; }
+#origin { margin-top: 0; padding-top: clamp(72px, 10vw, 140px); }
+/* プロフィール：写真の段と名前・経歴の段のあいだの線もなくす */
+.profile.pf-body { border-top: 0; padding-top: 0; }
+
+/* ================= 強みのカード：触れると、写真が内側へ小さく縮んで角が丸くなる（離すと戻る） ================= */
+.card2-img { transition: transform .55s cubic-bezier(.2, .8, .2, 1), border-radius .55s cubic-bezier(.2, .8, .2, 1); transform-origin: 50% 50%; will-change: transform; }
+.card2:hover .card2-img, .card2:focus-visible .card2-img { transform: scale(.8); border-radius: clamp(12px, 1.6vw, 22px); }
+.card2:hover .card2-img img, .card2:hover .card2-img svg, .card2:focus-visible .card2-img img, .card2:focus-visible .card2-img svg { transform: none; }
+@media (prefers-reduced-motion: reduce) { .card2-img { transition: none; } }
+
+/* ================= 原点：クリーム色の面を敷いて、絵の展示スペースのように見せる ================= */
+#origin { background: var(--cream); margin-top: clamp(40px, 6vw, 88px); padding-top: clamp(64px, 9vw, 120px); padding-bottom: clamp(88px, 11vw, 150px); }
+#origin .gallery figure { box-shadow: 0 18px 40px -22px rgba(60, 40, 10, .45); }
+
+/* ================= 原点のエフェクト：面が、上の角を丸めた形でせり上がって平らになる ================= */
+#origin { border-radius: calc(var(--curve, 0) * .5%) calc(var(--curve, 0) * .5%) 0 0 / calc(var(--curve, 0) * 1.6px) calc(var(--curve, 0) * 1.6px) 0 0; }
+
+
+/* ================= 原点：明るい地の上で、図形の部品がちらついて入れ替わる背景 ================= */
+#origin { position: relative; overflow: hidden; background: #f3f4f1; color: var(--ink); margin-top: clamp(40px, 6vw, 88px); border-radius: 0; padding-top: clamp(64px, 9vw, 120px); padding-bottom: clamp(88px, 11vw, 150px); }
+#origin > * { position: relative; z-index: 1; }
+#origin > .og-glitch { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+#origin .gallery figure { box-shadow: 0 18px 40px -22px rgba(23, 23, 28, .45); }
+
+/* ================= 作品：左に一覧、右に選んだ作品の中身（右の中をスクロールして2枚目以降を見る） ================= */
+.showcase { padding: clamp(40px, 5vw, 72px) var(--pad); }
+.sc-split { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: clamp(24px, 4vw, 64px); align-items: stretch; height: min(86vh, 860px); height: min(86svh, 860px); }
+.sc-left { display: flex; flex-direction: column; min-height: 0; }
+.sc-left .showcase-head { position: static !important; padding: 0 !important; margin: 0 0 clamp(16px, 2vw, 26px); display: block; flex: none; }
+/* 左：作品の一覧（3列）。多いときは、この列の中だけスクロールする */
+.sc-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.2vw, 16px); align-content: start; padding: 4px 6px 4px 4px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .35) transparent; }
+.sc-thumb { position: relative; display: block; aspect-ratio: 4 / 5; padding: 0; border: 0; background: #1b1b22; cursor: pointer; overflow: hidden; border-radius: 4px; opacity: .62; transition: opacity .3s, transform .45s cubic-bezier(.2, .8, .2, 1), box-shadow .3s; }
+.sc-thumb img, .sc-thumb .ph { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.sc-thumb:hover { opacity: 1; }
+.sc-thumb:hover img { transform: scale(1.06); }
+.sc-thumb.is-active { opacity: 1; box-shadow: 0 0 0 2px #fff; transform: scale(.96); }
+.sc-thumb:focus-visible { outline: 2px solid #fff; outline-offset: 2px; opacity: 1; }
+.sc-no { position: absolute; left: 6px; top: 6px; font-family: var(--en); font-weight: 700; font-size: 11px; letter-spacing: .06em; color: #fff; background: rgba(10, 10, 14, .55); padding: 2px 6px; border-radius: 3px; }
+/* 右：スマホの画面のような縦長の白い面。この中をスクロールする */
+.sc-right { display: flex; justify-content: center; min-height: 0; }
+.sc-phone { position: relative; width: min(100%, 460px); height: 100%; background: #fff; color: var(--ink); border-radius: clamp(14px, 1.6vw, 22px); overflow: hidden; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .8); }
+.sc-view { height: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-behavior: smooth; scrollbar-width: none; outline: none; padding: clamp(18px, 2vw, 28px) clamp(16px, 1.8vw, 26px) clamp(28px, 3vw, 44px); opacity: 0; transform: translateY(14px); }
+.sc-view::-webkit-scrollbar { display: none; }
+.sc-view.in { opacity: 1; transform: none; transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1); }
+.sc-meta { text-align: center; padding: 4px 4px clamp(14px, 1.6vw, 22px); }
+.sc-tag { font-family: var(--en); font-weight: 800; font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: var(--accent); }
+.sc-meta h3 { margin-top: 6px; font-size: clamp(15px, 1.5vw, 19px); font-weight: 900; line-height: 1.5; letter-spacing: .03em; }
+.sc-meta .more { margin-top: 8px; color: var(--ink); }
+.sc-slide { position: relative; margin: 0 0 clamp(14px, 1.6vw, 22px); border-radius: clamp(10px, 1.2vw, 16px); overflow: hidden; background: #f0efe9; }
+.sc-slide img { display: block; width: 100%; height: auto; }
+.sc-badge { position: absolute; left: 10px; top: 10px; z-index: 1; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-family: var(--en); font-weight: 800; font-size: 15px; box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .5); }
+.sc-slide.is-empty { aspect-ratio: 4 / 5; border: 2px dashed #cfcdc4; background: #f7f6f1; }
+.sc-empty { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-weight: 900; font-size: 18px; letter-spacing: .1em; color: #a9a69b; }
+.sc-empty small { display: block; margin-top: 6px; font-weight: 700; font-size: 12px; letter-spacing: .12em; }
+.sc-end { text-align: center; font-family: var(--en); font-weight: 700; font-size: 12px; letter-spacing: .2em; color: #a9a69b; }
+/* 右の下に出る「SCROLL」の案内（スクロールしはじめたら消える） */
+.sc-hint { position: absolute; left: 0; right: 0; bottom: 0; padding: 34px 0 14px; text-align: center; font-family: var(--en); font-weight: 800; font-size: 11px; letter-spacing: .3em; color: var(--ink); background: linear-gradient(rgba(255, 255, 255, 0), #fff 62%); pointer-events: none; transition: opacity .4s; }
+.sc-hint i { display: block; width: 1px; height: 20px; margin: 0 auto 6px; background: currentColor; transform-origin: top; animation: hint 1.6s ease-in-out infinite; }
+.sc-split.scrolled .sc-hint { opacity: 0; }
+@media (max-width: 900px) {
+  .sc-split { display: block; height: auto; }
+  /* スマホ：一覧は横に流す1列。下に作品の中身を置く */
+  .sc-grid { display: flex; overflow-x: auto; overflow-y: hidden; gap: 8px; padding: 4px 4px 12px; scroll-snap-type: x proximity; }
+  .sc-thumb { flex: 0 0 24vw; max-width: 120px; scroll-snap-align: start; }
+  .sc-right { margin-top: 14px; }
+  .sc-phone { width: 100%; height: min(78vh, 640px); height: min(78svh, 640px); }
+}
+@media (prefers-reduced-motion: reduce) { .sc-view, .sc-view.in { transition: none; transform: none; } .sc-hint i { animation: none; } }
+/* 一覧のサムネイル：段が重ならないよう、高さを確実に確保する */
+.sc-thumb { aspect-ratio: auto; }
+.sc-thumb::before { content: ""; display: block; padding-top: 125%; }
+.sc-thumb img, .sc-thumb .ph { position: absolute; inset: 0; }
+@media (max-width: 900px) { .sc-thumb { flex: 0 0 24vw; } }
+
+/* 一覧：スクロールする外枠と、3列に並べる内側を分ける（外枠の高さに引っぱられて段がつぶれないように） */
+.sc-grid { display: block; }
+.sc-grid-in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.2vw, 16px); }
+.sc-thumb { aspect-ratio: 4 / 5; }
+.sc-thumb::before { display: none; }
+@media (max-width: 900px) {
+  .sc-grid { overflow-x: auto; overflow-y: hidden; }
+  .sc-grid-in { display: flex; gap: 8px; width: max-content; }
+  .sc-thumb { flex: 0 0 24vw; width: 24vw; max-width: 120px; }
+}
+
+/* ================= 作品の一覧：端でぶつ切りにせず、ドラムのように奥へ回り込ませて消す ================= */
+.sc-grid { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%); padding-top: 26px; padding-bottom: 26px; scrollbar-width: none; }
+.sc-grid::-webkit-scrollbar { display: none; }
+.sc-grid-in { perspective: 1100px; perspective-origin: 50% 50%; }
+.sc-thumb { --as: 1; --base: .66; opacity: calc(var(--base) * var(--op, 1)); transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(calc(var(--sc, 1) * var(--as))); transform-origin: 50% 50%; transition: opacity .3s, box-shadow .3s; will-change: transform; backface-visibility: hidden; }
+.sc-thumb:hover, .sc-thumb:focus-visible { --base: 1; --as: 1.03; }
+.sc-thumb.is-active { --base: 1; --as: .95; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(calc(var(--sc, 1) * var(--as))); }
+@media (max-width: 900px) {
+  .sc-grid { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); padding: 6px 16px 14px; }
+}
+/* 右の作品の画像に付けていた赤い番号はなくす */
+.sc-badge { display: none; }
+
+/* ================= 作品の右の白い枠：SNSの投稿のようなふち（上に作品名／中に画像／下に点と操作アイコン） ================= */
+.sc-phone { display: flex; flex-direction: column; border: 1px solid #c8c8ce; }
+.sc-top { flex: none; text-align: center; padding: clamp(14px, 1.7vw, 22px) 16px clamp(12px, 1.4vw, 18px); }
+.sc-top .sc-tag { display: inline-flex; align-items: center; gap: 12px; color: #2c6e8f; font-size: 12px; letter-spacing: .3em; }
+.sc-top .sc-tag::before, .sc-top .sc-tag::after { content: ""; width: 22px; height: 2px; background: currentColor; }
+.sc-top .sc-tag:empty { display: none; }
+.sc-top h3 { margin-top: 6px; font-size: clamp(14px, 1.4vw, 18px); font-weight: 900; line-height: 1.5; letter-spacing: .03em; }
+.sc-top .more { margin-top: 6px; color: var(--ink); }
+.sc-body { position: relative; flex: 1; min-height: 0; background: #17161c; }
+.sc-view { padding: 0; }
+.sc-slide { margin: 0; border-radius: 0; background: #17161c; }
+.sc-slide + .sc-slide { margin-top: 3px; }
+.sc-slide.is-empty { border: 0; background: #23222a; }
+.sc-slide.is-empty .sc-empty { color: #8b8a95; }
+.sc-end { display: none; }
+.sc-hint { color: #fff; background: linear-gradient(rgba(23, 22, 28, 0), rgba(23, 22, 28, .82) 70%); }
+.sc-foot { flex: none; position: relative; display: flex; align-items: center; justify-content: space-between; padding: clamp(26px, 2.8vw, 34px) clamp(14px, 1.6vw, 22px) clamp(12px, 1.4vw, 18px); color: var(--ink); background: #fff; }
+.sc-foot svg { display: block; height: clamp(22px, 2.2vw, 28px); width: auto; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.sc-foot .heart { fill: #f02a3c; stroke: #f02a3c; }
+.sc-acts { display: flex; align-items: center; gap: clamp(14px, 1.8vw, 24px); }
+.sc-dots { position: absolute; left: 50%; top: clamp(9px, 1vw, 13px); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; }
+.sc-dots i { width: 6px; height: 6px; border-radius: 50%; background: #d0d0d6; transition: background .25s, transform .25s; }
+.sc-dots i.on { background: #4a5cf0; transform: scale(1.3); }
+/* 白い枠：画像のまわりに細い白やグレーの線が残らないようにする（外枠の線をやめ、画像を端までぴったり入れる） */
+.sc-phone { border: 0; }
+.sc-body { margin: 0; }
+.sc-view { padding: 0 !important; }
+.sc-slide { width: 100%; }
+.sc-slide img { width: 100%; display: block; }
+/* 白い枠：細い外枠の線を戻し、画像のまわりに白い余白と角丸を戻す（画像が大きくなりすぎて見づらかったため） */
+.sc-phone { border: 1px solid #c8c8ce; }
+.sc-body { background: #fff; }
+.sc-view { padding: 0 clamp(14px, 1.6vw, 22px) clamp(16px, 2vw, 26px) !important; }
+.sc-slide { border-radius: clamp(10px, 1.2vw, 16px); background: #f0efe9; }
+.sc-slide + .sc-slide { margin-top: clamp(12px, 1.4vw, 18px); }
+.sc-slide.is-empty { border: 2px dashed #cfcdc4; background: #f7f6f1; }
+.sc-slide.is-empty .sc-empty { color: #a9a69b; }
+.sc-hint { color: var(--ink); background: linear-gradient(rgba(255, 255, 255, 0), #fff 62%); }
+
+/* ================= 作品の右の枠：横にスワイプして1枚ずつ見る。画像の横の白い余白は細くする ================= */
+.sc-split { height: auto; align-items: start; }
+.sc-left { max-height: min(86vh, 860px); max-height: min(86svh, 860px); }
+.sc-phone { height: auto; }
+.sc-body { background: #fff; padding: 0 6px; }
+.sc-view { display: flex; height: auto; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding: 0 !important; border-radius: clamp(8px, 1vw, 12px); scroll-behavior: auto; }
+.sc-slide { flex: 0 0 100%; width: 100%; margin: 0 !important; scroll-snap-align: start; scroll-snap-stop: always; border-radius: 0; aspect-ratio: 4 / 5; background: #17161c; }
+.sc-slide img { width: 100%; height: 100%; object-fit: cover; }
+.sc-slide.fit-contain img { object-fit: contain; }
+.sc-slide.is-empty { border: 0; background: #f1f0ea; }
+.sc-slide.is-empty .sc-empty { color: #a9a69b; }
+.sc-hint { display: none; }
+/* 左右の矢印（PC向け。端では出ない） */
+.sc-nav { position: absolute; top: 50%; width: 34px; height: 34px; margin-top: -17px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .88); box-shadow: 0 4px 12px -4px rgba(0, 0, 0, .5); cursor: pointer; display: grid; place-items: center; transition: transform .2s, background .2s; }
+.sc-nav:hover { background: #fff; transform: scale(1.08); }
+.sc-nav[hidden] { display: none; }
+.sc-nav.prev { left: 16px; } .sc-nav.next { right: 16px; }
+.sc-nav i { width: 8px; height: 8px; border-top: 2px solid var(--ink); border-right: 2px solid var(--ink); transform: translateX(-2px) rotate(45deg); }
+.sc-nav.prev i { transform: translateX(2px) rotate(-135deg); }
+@media (max-width: 900px) { .sc-left { max-height: none; } .sc-phone { height: auto; } .sc-nav { display: none; } }
+/* 白い枠の上のタグ（FEED など）を、もう少し上に寄せる */
+.sc-top { padding-top: clamp(8px, 1vw, 13px); }
+.sc-top h3 { margin-top: 10px; }
+/* 作品名（テーマ）も、タグと一緒に上に寄せる */
+.sc-top { padding-bottom: clamp(14px, 1.7vw, 22px); }
+.sc-top h3 { margin-top: 4px; }
+/* 白い枠：上の帯（タグと作品名）と下の帯（点とアイコン）を同じ高さにそろえる */
+.sc-phone { --band: clamp(72px, 6.4vw, 88px); }
+.sc-top { min-height: var(--band); padding: 6px 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; box-sizing: border-box; }
+.sc-top h3 { margin-top: 4px; }
+.sc-foot { height: var(--band); padding-top: 0; padding-bottom: 0; align-items: center; box-sizing: border-box; }
+.sc-foot .sc-acts, .sc-foot .sc-save { margin-top: 14px; }
+.sc-dots { top: 12px; }
+/* 白い枠の上のタグ（FEED など）：線つきの文字をやめて、角の丸い色つきのラベルにする */
+.sc-top .sc-tag { display: inline-block; padding: 4px 14px 5px; border-radius: 999px; background: var(--accent); color: #fff; font-family: var(--en), "Zen Kaku Gothic New", sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: none; line-height: 1.3; }
+.sc-top .sc-tag::before, .sc-top .sc-tag::after { display: none; }
+.sc-top h3 { margin-top: 7px; }
+/* タグのラベル：細く、小さく、すっきりさせる */
+.sc-top .sc-tag { padding: 0 10px; height: 18px; line-height: 18px; font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; background: var(--accent); box-shadow: 0 2px 6px -2px rgba(228, 57, 27, .55); }
+.sc-top h3 { margin-top: 8px; }
+/* タグのラベル：影（グロー）はなし */
+.sc-top .sc-tag { box-shadow: none; }
+/* タグのラベル：飾りなしのシンプルな形（黒に近い地、白い文字、影・光・ふちなし） */
+.sc-top .sc-tag { background: var(--ink); color: #fff; box-shadow: none !important; text-shadow: none; filter: none; border: 0; outline: 0; }
+/* タグのラベル：色はオレンジ（見出しの丸と同じ色）。影などの飾りはなし */
+.sc-top .sc-tag { background: var(--accent); }
+/* 白い枠の上：タグと作品名のあいだを詰める */
+.sc-top h3 { margin-top: 3px; line-height: 1.4; }

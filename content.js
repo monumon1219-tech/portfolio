@@ -35,6 +35,10 @@ window.SITE = {
   showcase: {
     title: "つくってきたもの。",
     // 中央の1枚が大きく、左右に小さく並びます。7枚前後あると帯がきれいに埋まります
+    // 左に一覧、右に選んだ作品の中身が出ます。
+    // slides: ["images/xxx-2.webp", "images/xxx-3.webp"] のように書くと、2枚目・3枚目…として右の中に並びます
+    // （slides が無い作品には、下の数だけ「あとで追加」の仮の枠が出ます。0 にすると仮の枠は出ません）
+    placeholderSlides: 3,
     // fit: "contain" を付けた作品は、切り取らずに全体を見せます（横長のバナーなど）
     items: [
       { image: "images/work-01.webp", title: "波佐見 地産地消プロジェクト｜料理になる、その手前", tag: "Feed" },
@@ -155,7 +159,7 @@ window.SITE = {
   profile: {
     name: "牛山 門",
     nameEn: "",              // ローマ字表記（例: "Ushiyama ○○"）
-    image: "images/profile-wide.jpg", imagePos: "50% 40%",   // プロフィール写真（縦長 4:5 がきれいに収まります）
+    image: "images/profile-mosaic.jpg", imagePos: "50% 40%",   // プロフィール写真（縦長 4:5 がきれいに収まります）
     affiliation: "",         // 大学・学部・学年
     lead: "SNSマーケティングの現場で、企画から制作までを一気通貫で担当しています。",
     facts: [
