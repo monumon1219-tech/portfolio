@@ -1478,5 +1478,5 @@ a { color: inherit; text-decoration: none; }
   .sc-prog i { position: absolute; top: 0; bottom: 0; left: var(--x, 0%); width: var(--w, 20%); border-radius: 2px; background: rgba(255, 255, 255, .85); }
 }
 
-/* 全体（パソコンだけ。スマホは元のまま）：左右の余白を広げる（画面いっぱいに大きく見えすぎないように） */
-@media (min-width: 901px) { :root { --pad: clamp(56px, 7.5vw, 128px); } }
+/* 強み 01 の図（パソコンの横並びのとき）：ひとまわり小さくして、枠の線に触れないようにする */
+.blob2:not(.tall) { width: 86%; margin-left: auto; margin-right: auto; }

@@ -857,9 +857,9 @@
       var prog = Math.max(0, Math.min(1, (vh * .6 - r.top) / Math.max(1, r.height - vh * .5)));
       var dy = Math.abs(window.scrollY - lastY); lastY = window.scrollY;
       vel = vel * .78 + Math.min(1, dy / 28) * .22;
-      var target = Math.min(1, .12 + prog * .88 + vel * .6); inten += (target - inten) * .25;
+      var target = Math.min(.7, .12 + prog * .52 + vel * .3); inten += (target - inten) * .25;
       var I = inten, dt = prevNow ? Math.min(.2, (now - prevNow) / 1000) : 0; prevNow = now;
-      tacc += dt * (1 + I * 3.2 + vel * 4);                                  // 時間の進みも速くなる
+      tacc += dt * (1 + I * 2.2 + vel * 2.2);                                  // 時間の進みも速くなる
       var t = tacc;
       ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
       var y0 = Math.max(0, Math.floor((-r.top - u) / u)), y1 = Math.min(Math.ceil(H / u), Math.ceil((vh - r.top + u) / u)), cols = Math.ceil(W / u);
