@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Shippori+Mincho:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=1205i">
+  <link rel="stylesheet" href="style.css?v=1206b">
 </head>
 <body>
 
@@ -16,10 +16,10 @@
   <header class="header">
     <a class="logo" href="#top" id="logo"></a>
     <nav class="nav" aria-label="ページ内メニュー">
-      <a href="#profile">プロフィール</a>
-      <a href="#showcase">作品</a>
-      <a href="#strength">強み</a>
       <a href="#origin">原点</a>
+      <a href="#strength">強み</a>
+      <a href="#showcase">作品</a>
+      <a href="#profile">プロフィール</a>
     </nav>
   </header>
 
@@ -40,12 +40,31 @@
       </div>
     </section>
 
-    <section class="section" id="profile">
+    <section class="section" id="origin">
       <div class="section-head">
-        <h2 class="en">Profile</h2>
-        <p class="ja">プロフィール</p>
+        <h2 class="en">Origin</h2>
+        <p class="ja">原点</p>
       </div>
-      <div class="profile" id="profile-body"></div>
+      <div id="origin-content"></div>
+    </section>
+
+    <section class="section tinted" id="strength">
+      <div class="section-head">
+        <h2 class="en">Strength</h2>
+        <p class="ja">強み</p>
+      </div>
+      <div class="overview" id="strength-overview"></div>
+      <div class="strength-block" id="s1">
+        <p class="mono strength-no">Strength 01</p>
+        <div class="strength-intro">
+          <h3 id="strength-title"></h3>
+          <p id="strength-body"></p>
+        </div>
+        <p class="mono steps-label" id="steps-label"></p>
+        <ol class="steps" id="strength-steps"></ol>
+        <div class="mind reveal" id="strength-mind"></div>
+      </div>
+      <div class="strength-2" id="s2"></div>
     </section>
 
     <section class="showcase" id="showcase">
@@ -68,31 +87,12 @@
       </div>
     </section>
 
-    <section class="section tinted" id="strength">
+    <section class="section" id="profile">
       <div class="section-head">
-        <h2 class="en">Strength</h2>
-        <p class="ja">強み</p>
+        <h2 class="en">Profile</h2>
+        <p class="ja">プロフィール</p>
       </div>
-      <div class="overview" id="strength-overview"></div>
-      <div class="strength-block" id="s1">
-        <p class="mono strength-no">Strength 01</p>
-        <div class="strength-intro">
-          <h3 id="strength-title"></h3>
-          <p id="strength-body"></p>
-        </div>
-        <p class="mono steps-label" id="steps-label"></p>
-        <ol class="steps" id="strength-steps"></ol>
-        <div class="mind reveal" id="strength-mind"></div>
-      </div>
-      <div class="strength-2" id="s2"></div>
-    </section>
-
-    <section class="section" id="origin">
-      <div class="section-head">
-        <h2 class="en">Origin</h2>
-        <p class="ja">原点</p>
-      </div>
-      <div id="origin-content"></div>
+      <div class="profile" id="profile-body"></div>
     </section>
 
   </main>
@@ -101,7 +101,7 @@
     <p class="mono" id="footer-text"></p>
   </footer>
 
-  <script src="content.js?v=1205i"></script>
-  <script src="main.js?v=1205i"></script>
+  <script src="content.js?v=1206b"></script>
+  <script src="main.js?v=1206b"></script>
 </body>
 </html>

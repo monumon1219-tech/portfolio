@@ -254,8 +254,11 @@
       thumbs.forEach(function (t, q) { t.classList.toggle("is-active", q === i); t.setAttribute("aria-selected", q === i ? "true" : "false"); });
       sec.style.setProperty("--hue", (it.hue != null ? it.hue : (i * 47) % 360) + "deg");
       view.classList.remove("in"); void view.offsetWidth;
-      $("sc-top").innerHTML = '<p class="sc-tag">' + esc(it.tag || "") + '</p><h3>' + esc(it.title || "") + '</h3>' +
-        (it.link ? '<a class="more" href="' + esc(it.link) + '" target="_blank" rel="noopener">見る<i></i></a>' : '');
+      // 上の帯：左に丸いアイコン、その右に小さなラベルと作品名、右端にメニューの線（SNSの投稿の上の部分のように）
+      $("sc-top").innerHTML = '<span class="sc-ava">' + (S.showcase.avatar ? '<img src="' + esc(S.showcase.avatar) + '" alt="">' : '') + '</span>' +
+        '<span class="sc-ttl"><span class="sc-tag">' + esc(it.tag || "") + '</span><h3>' + esc(it.title || "") + '</h3></span>' +
+        (it.link ? '<a class="more" href="' + esc(it.link) + '" target="_blank" rel="noopener">見る<i></i></a>' : '') +
+        '<span class="sc-menu" aria-hidden="true"><i></i><i></i></span>';
       $("sc-dots").innerHTML = sl.map(function (s, k) { return '<i' + (k === 0 ? ' class="on"' : '') + '></i>'; }).join("");
       view.innerHTML =
         sl.map(function (s, k) {
@@ -296,7 +299,15 @@
     window.addEventListener("resize", function () { syncSlide(); syncBand(); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncBand);
     // 上の帯（タグと作品名）と下の帯（点とアイコン）を、いつも同じ高さにする（作品名が2行になったら下も合わせる）
+    // 作品名は1行に収める：入りきらないときは文字を少しずつ小さくし、それでも入らなければ末尾を「…」にする
+    function fitTitle() {
+      var h3 = $("sc-top").querySelector("h3"); if (!h3) return;
+      h3.style.fontSize = "";
+      var size = parseFloat(getComputedStyle(h3).fontSize), min = 10.5;
+      while (h3.scrollWidth > h3.clientWidth + 0.5 && size > min) { size -= 0.5; h3.style.fontSize = size + "px"; }
+    }
     function syncBand() {
+      fitTitle();
       var top = $("sc-top"), foot = sec.querySelector(".sc-foot"); if (!top || !foot) return;
       foot.style.height = ""; var h = Math.max(top.offsetHeight, 64);
       foot.style.height = h + "px";
@@ -805,7 +816,9 @@
       var r0 = og.getBoundingClientRect(); keep = [];
       Array.prototype.forEach.call(og.querySelectorAll(".section-head, .strength-intro h3, .strength-text p, .gallery figure"), function (el) {
         var r = el.getBoundingClientRect(), pad = u * .6;
-        keep.push([r.left - r0.left - pad, r.top - r0.top - pad, r.right - r0.left + pad, r.bottom - r0.top + pad]);
+        // 見出し（「Origin」と「原点は、絵。」）の行は、横いっぱいに部品を出さない。文字の横に図形が並ぶと読みづらいため
+        var row = el.matches(".section-head, .strength-intro h3");
+        keep.push([row ? -u : r.left - r0.left - pad, r.top - r0.top - pad, row ? W + u : r.right - r0.left + pad, r.bottom - r0.top + pad]);
       });
     };
     var blocked = function (x, y) {
@@ -879,6 +892,26 @@
       if (visible && now - last > 70 - 38 * inten) { last = now; draw(now); }       // 少し間引いて、かくかくした動きにする（激しいときは細かく）
       requestAnimationFrame(loop);
     }
+    // 文字にも少しだけ乱れを入れる：見出しはときどき色がずれて横に切れ、本文は一瞬だけ色ずれする（読めなくならない程度）
+    (function () {
+      if (reduce) return;
+      var heads = og.querySelectorAll(".section-head .en, .strength-intro h3"), paras = og.querySelectorAll(".strength-text p");
+      Array.prototype.forEach.call(heads, function (el) { el.classList.add("og-gl"); el.setAttribute("data-text", el.textContent); });
+      var fire = function () {
+        var wait = 900 + Math.random() * 2200;
+        if (visible) {
+          var pool = Math.random() < .55 ? heads : paras, el = pool[Math.floor(Math.random() * pool.length)];
+          if (el) {
+            el.style.setProperty("--gx", ((Math.random() - .5) * 10).toFixed(1) + "px");
+            el.style.setProperty("--gy", (10 + Math.random() * 60).toFixed(0) + "%");
+            el.classList.add("gl-on");
+            setTimeout(function () { el.classList.remove("gl-on"); }, 140 + Math.random() * 200);
+          }
+        }
+        setTimeout(fire, wait);
+      };
+      setTimeout(fire, 1200);
+    })();
     resize(); draw(0);
     window.addEventListener("resize", function () { resize(); draw(performance.now()); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { resize(); });

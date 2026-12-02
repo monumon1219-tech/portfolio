@@ -39,6 +39,8 @@ window.SITE = {
     // slides: ["images/xxx-2.webp", "images/xxx-3.webp"] のように書くと、2枚目・3枚目…として右の中に並びます
     // （slides が無い作品には、下の数だけ「あとで追加」の仮の枠が出ます。0 にすると仮の枠は出ません）
     placeholderSlides: 3,
+    // 白い枠の左上の丸に入れる画像（空 "" にするとグレーの丸になります）
+    avatar: "images/avatar.jpg?v=2",
     // fit: "contain" を付けた作品は、切り取らずに全体を見せます（横長のバナーなど）
     items: [
       { image: "images/work-01.webp", title: "波佐見 地産地消プロジェクト｜料理になる、その手前", tag: "Feed" },
