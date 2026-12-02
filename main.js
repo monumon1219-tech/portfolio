@@ -311,7 +311,7 @@
       for (var i = 0; i < thumbs.length; i++) {
         var r = thumbs[i].getBoundingClientRect(), c = horiz ? r.left + r.width / 2 : r.top + r.height / 2;
         var t = (c - mid) / half; t = t < -1.35 ? -1.35 : t > 1.35 ? 1.35 : t;
-        var a = Math.abs(t), e = a < .45 ? 0 : (a - .45) / .9;                       // 中央あたりは動かさず、端に近づいてから効かせる
+        var a = Math.abs(t), e = a < .78 ? 0 : (a - .78) / .5;                       // 見えている3段は正面のまま。その外へ出るところで回り込ませる
         var st = thumbs[i].style;
         st.setProperty("--rx", (horiz ? 0 : -t * e * 62).toFixed(1) + "deg");
         st.setProperty("--ry", (horiz ? t * e * 62 : 0).toFixed(1) + "deg");
@@ -320,11 +320,22 @@
       }
     }
     var reqRoll = function () { if (!rollTick) { rollTick = true; requestAnimationFrame(roll); } };
+    // 一覧は、ちょうど3段ぶんが見える高さにする（PC幅）
+    function fitRows() {
+      if (window.matchMedia("(max-width: 900px)").matches) { grid.style.height = ""; return; }
+      var t0 = thumbs[0], inner = grid.firstChild, gap = parseFloat(getComputedStyle(inner).rowGap) || 0, cs = getComputedStyle(grid);
+      grid.style.height = Math.round(t0.offsetHeight * 3 + gap * 2 + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) + "px";
+      reqRoll();
+    }
+    window.addEventListener("resize", fitRows);
+    window.addEventListener("load", fitRows);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitRows);
     grid.addEventListener("scroll", reqRoll, { passive: true });
     window.addEventListener("scroll", reqRoll, { passive: true });
     window.addEventListener("resize", reqRoll);
     window.addEventListener("load", reqRoll);
     show(0, false);
+    fitRows();
     roll();
   })();
 
