@@ -1480,3 +1480,172 @@ a { color: inherit; text-decoration: none; }
 
 /* 強み 01 の図（パソコンの横並びのとき）：ひとまわり小さくして、枠の線に触れないようにする */
 .blob2:not(.tall) { width: 86%; margin-left: auto; margin-right: auto; }
+
+/* 原点：とても大きな太い見出しと、1文ずつ並べた太字の文章（左ぞろえ） */
+#origin .strength-intro { max-width: none; margin-left: 0; margin-right: 0; }
+#origin .strength-intro h3 { font-size: clamp(34px, 5.4vw, 80px); font-weight: 900; line-height: 1.22; letter-spacing: 0; }
+#origin .strength-intro .strength-text { max-width: none; margin-top: clamp(14px, 2vw, 30px); }
+#origin .strength-intro .strength-text p { font-size: clamp(15px, 1.45vw, 21px); font-weight: 700; line-height: 1.75; letter-spacing: .02em; margin: 0; }
+#origin .strength-intro .strength-text p + p { margin-top: clamp(12px, 1.5vw, 24px); }
+
+/* 原点：「Origin／原点」の小見出しは出さない（大きな「原点は、絵。」が見出しの役目をする） */
+#origin > .section-head { display: none; }
+
+/* 原点：絵の下に、バグの図形が出る帯のぶんの余白をとる（絵の横には出さないので、下でしっかり見せる） */
+#origin { padding-bottom: clamp(130px, 13.5vw, 200px); }
+
+/* 原点：見出しと文章は左ぞろえ。左端は下の絵の左端にそろえる（絵と同じ幅のかたまりを真ん中に置く） */
+#origin .strength-intro { max-width: 920px; margin-left: auto; margin-right: auto; text-align: left; }
+#origin .strength-intro .strength-text p { text-wrap: pretty; }
+
+/* 原点の絵：右の列を下にずらすのをやめて、左右の高さをそろえる */
+#origin .gallery figure:nth-child(n) { margin-top: 0; margin-bottom: 0; }
+
+
+
+/* 原点：見出しの左上に、ほかの見出しと同じ朱色の点をつける（文字の左端は絵とそろえたまま、点だけ外側に出す） */
+#origin .strength-intro { position: relative; }
+#origin .strength-intro::before { content: ""; position: absolute; left: calc(clamp(16px, 2vw, 26px) * -1); top: calc(clamp(34px, 5.4vw, 80px) * .2); width: clamp(9px, 1.1vw, 14px); aspect-ratio: 1; border-radius: 50%; background: var(--accent); }
+
+/* 朱色の点：サイト内のすべての見出しで同じ大きさにそろえる */
+:root { --dot: clamp(9px, 1.1vw, 14px); }
+.section-head::before, .showcase .section-head::before, .pf-hero .section-head::before,
+.bl-head::before, #origin .strength-intro::before { width: var(--dot); height: var(--dot); aspect-ratio: auto; }
+
+/* 原点の文字のバグ：別の書体に化けている文字。色を少しずらして「化けた」ことがわかるようにする */
+#origin .og-fx.is-fx { text-shadow: -1.5px 0 0 rgba(255, 59, 107, .7), 1.5px 0 0 rgba(59, 224, 255, .7); }
+#origin .strength-intro h3 .og-fx { display: inline; }
+
+/* 原点の絵：ひとまわり小さくする。見出しと文章も同じ幅にして、左端をそろえたままにする */
+#origin .gallery, #origin .strength-intro { max-width: 760px; }
+
+/* 原点の文章：言葉のかたまりごとにまとめ、かたまりの途中では折り返さない。行の長さもそろえて読みやすくする */
+#origin .strength-text .og-ck { display: inline-block; }
+#origin .strength-intro .strength-text p { text-wrap: balance; line-height: 1.85; }
+#origin .strength-intro .strength-text p + p { margin-top: clamp(14px, 1.7vw, 26px); }
+
+/* 原点（パソコン）：左に見出しと文章、右に絵を2×2で置く。全体を少し内側に寄せ、絵の高さは文章の高さにぴったり合わせる（幅は main.js が計算）。スマホは今までどおり縦に並べる */
+@media (min-width: 901px) {
+  #origin-content { display: grid; grid-template-columns: clamp(340px, 31vw, 410px) auto; justify-content: center; gap: clamp(32px, 4.4vw, 64px); align-items: start; max-width: none; margin-left: auto; margin-right: auto; }
+  #origin .strength-intro .strength-text p { max-width: none; }
+  #origin .strength-intro { max-width: none; margin: 0; align-self: start; }
+  #origin .strength-intro h3 { margin-top: -.12em; }
+  #origin .gallery { max-width: none; margin: 0; width: var(--og-gw, 460px); gap: 14px; }
+}
+/* 原点：はみ出しは切るが、スクロールの基準にはしない（左の文章が正しい位置に留まるように） */
+#origin { overflow: clip; }
+
+/* 原点（スマホ）：左に寄りすぎないように、左右の余白を広げる（朱色の点も画面の端から離れる） */
+@media (max-width: 900px) { #origin { padding-left: 26px; padding-right: 26px; } }
+
+/* 作品の一覧（スマホ）：3枚と少しが見えて、4枚目が右端からのぞく並び。右は画面の端まで伸ばし、指でなめらかに送れる。下の位置の線は出さない */
+@media (max-width: 900px) {
+  .sc-grid { margin-right: calc(var(--pad) * -1); padding-right: var(--pad); scroll-snap-type: x proximity; scroll-padding-left: 4px; -webkit-overflow-scrolling: touch; }
+  .sc-thumb { flex: 0 0 calc((100cqw - 4px - 24px) / 3.38); width: calc((100cqw - 4px - 24px) / 3.38); }
+  .sc-prog { display: none; }
+}
+
+/* 強みの枠（スマホ）：枠の中で文字が右に寄って見えないように、文字の左右の空きを同じにする（朱色の点は左の空きの中に置く） */
+@media (max-width: 900px) {
+  #strength.tinted #s1.blob-layout, #strength.tinted #s2.manifesto-layout { padding-left: 10px; padding-right: 28px; }
+}
+
+/* 見出しの中の、スマホでだけ効く改行 */
+.sp-br { display: none; }
+@media (max-width: 900px) { .sp-br { display: inline; } }
+
+/* 原点：太い明朝体に、1行ずつ文字にぴったり沿う真っ白な帯。背景は紙のようなざらつきをうっすら（参考の見た目に合わせる） */
+#origin { background-color: #ececea; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+#origin .strength-intro h3, #origin .strength-intro .strength-text p { font-family: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; font-feature-settings: normal; color: #1c1c1f; }
+#origin .strength-intro h3 { font-weight: 800; letter-spacing: .08em; line-height: 1.75; }
+#origin .strength-intro .strength-text p { font-size: clamp(16.5px, 1.5vw, 21px); font-weight: 700; letter-spacing: .07em; line-height: 2.45; }
+#origin .strength-intro .strength-text p + p { margin-top: clamp(6px, .8vw, 12px); }
+#origin .og-band, #origin .strength-intro h3 span.og-band { display: inline; background: linear-gradient(#fff, #fff) 0 58% / 100% 86% no-repeat; padding: 0 .16em 0 .08em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+#origin .strength-intro .strength-text { margin-top: clamp(22px, 3vw, 44px); }
+
+/* 強みの枠（スマホ）：上のベージュのパネルと同じ幅にそろえる */
+@media (max-width: 900px) {
+  #strength.tinted #s1, #strength.tinted #s2 { margin-left: calc(var(--pad) * -1 + clamp(8px, 1.5vw, 24px)); margin-right: calc(var(--pad) * -1 + clamp(8px, 1.5vw, 24px)); }
+}
+
+/* 強みの枠（スマホ）：見出しの横の朱色の点は出さない */
+@media (max-width: 900px) { #strength .bl-head::before { display: none; } }
+
+/* 原点：見出しの横の朱色の点は出さない */
+#origin .strength-intro::before { display: none; }
+
+/* 原点（パソコン）：見出しは1行に収め、文章の行間を少し詰めて、右の絵と高さが合うようにする */
+@media (min-width: 901px) {
+  #origin .strength-intro h3 { font-size: clamp(38px, 4.3vw, 56px); white-space: nowrap; letter-spacing: .06em; }
+  #origin .strength-intro .strength-text p { line-height: 2.2; }
+  #origin .strength-intro .strength-text { margin-top: clamp(16px, 2vw, 30px); }
+}
+
+/* 原点（パソコン）：右の絵（2×2）を、文章の上端から下端までの枠いっぱいに広げる。幅は残りの列いっぱい、高さは文章と同じ */
+@media (min-width: 901px) {
+  #origin-content { grid-template-columns: clamp(340px, 31vw, 410px) minmax(0, 760px); align-items: stretch; }
+  #origin .gallery { width: auto; height: 0; min-height: 100%; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  #origin .gallery figure { aspect-ratio: auto; height: 100%; min-height: 0; }
+}
+
+/* 原点（パソコン）：絵の枠に変化をつける。左の列は「大・小」、右の列は「小・大」と互い違いの高さにする（全体の枠の大きさは同じ） */
+@media (min-width: 901px) {
+  #origin .gallery { grid-template-rows: minmax(0, 42fr) minmax(0, 16fr) minmax(0, 42fr); }
+  #origin .gallery figure:nth-child(1) { grid-column: 1; grid-row: 1 / 3; }
+  #origin .gallery figure:nth-child(2) { grid-column: 2; grid-row: 1; }
+  #origin .gallery figure:nth-child(3) { grid-column: 1; grid-row: 3; }
+  #origin .gallery figure:nth-child(4) { grid-column: 2; grid-row: 2 / 4; }
+}
+
+/* 強みのパネル（パソコン）：下の黒い枠と同じ幅にそろえる */
+@media (min-width: 901px) { .ov-panel { margin-left: 0; margin-right: 0; } }
+
+/* 原点（パソコン）：右側で、絵が上から下へ流れ続ける。2列で、速さと並びを少しずらす。上下の端はなだらかに消える。スマホでは出さない */
+.og-marquee { display: none; }
+@media (min-width: 901px) {
+  #origin .gallery { display: none; }
+  #origin .og-marquee { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; height: 0; min-height: 100%; overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%); }
+  .og-col { min-height: 0; overflow: visible; }
+  .og-track { display: flex; flex-direction: column; animation: ogDown 76s linear infinite; will-change: transform; }
+  .og-col.c2 .og-track { animation-duration: 98s; animation-delay: -21s; }
+  .og-marquee:hover .og-track { animation-play-state: paused; }
+  .og-mi { display: block; width: 100%; padding: 0 0 14px; border: 0; background: none; cursor: zoom-in; flex: none; }
+  .og-mi img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 10px; box-shadow: 0 18px 40px -22px rgba(23, 23, 28, .45); transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+  .og-mi:hover img { transform: scale(1.025); }
+  @keyframes ogDown { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+}
+@media (min-width: 901px) and (prefers-reduced-motion: reduce) { .og-track { animation: none; } }
+
+/* 原点（パソコン）：流れる絵の上下は、なだらかに消さずにそのまま切る */
+@media (min-width: 901px) { #origin .og-marquee { -webkit-mask-image: none; mask-image: none; } }
+
+/* 原点（パソコン）：流れる絵は、グレーの箱のいちばん上からいちばん下まで続く。絵が切れる位置が、箱の上下の端とぴったり合う */
+@media (min-width: 901px) {
+  #origin { --ogt: clamp(54px, 5.6vw, 78px); --ogb: clamp(130px, 13.5vw, 200px); padding-top: var(--ogt); padding-bottom: var(--ogb); }
+  #origin .og-marquee { margin-top: calc(var(--ogt) * -1); min-height: calc(100% + var(--ogt) + var(--ogb)); position: relative; z-index: 1; }
+}
+
+/* 原点（パソコン）：バグの図形は前と同じように、上と下の帯で画面の端から端まで出す（流れる絵の上にも重なる） */
+@media (min-width: 901px) { #origin > .og-glitch { z-index: 2; } }
+
+/* 原点（パソコン）：流れる絵の後ろに、上から下まで続く白い枠を敷く */
+@media (min-width: 901px) { #origin .og-marquee { background: #fff; padding: 0 clamp(14px, 1.5vw, 22px); box-sizing: border-box; } }
+
+/* 原点（パソコン）：流れる絵（白い枠ごと）を、バグの図形より手前に出す */
+@media (min-width: 901px) { #origin #origin-content { z-index: auto; } #origin .og-marquee { z-index: 3; } }
+
+/* 原点（パソコン）：流れる絵に、縦に長い枠も混ぜる。左の列は「長・短・短・長」、右の列は「短・長・長・短」の順 */
+@media (min-width: 901px) {
+  .og-col.c1 .og-mi:nth-child(4n+1) img, .og-col.c1 .og-mi:nth-child(4n) img,
+  .og-col.c2 .og-mi:nth-child(4n+2) img, .og-col.c2 .og-mi:nth-child(4n+3) img { aspect-ratio: 5 / 7; }
+}
+
+/* 作品の一覧（パソコン）：横4枚×縦3段にして、3段が画面の高さに収まる大きさにする */
+@media (min-width: 901px) { .sc-grid-in { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: min(100%, 640px, calc((100vh - 310px) * 1.07)); } }
+
+/* 作品の一覧（パソコン）：左端を、見出し「Showcase」の文字の左端にそろえる */
+@media (min-width: 901px) { .sc-left .sc-grid { margin-left: 18px; } }
+
+/* 強み 02 の文章：行の最後に1〜2文字だけが取り残されないようにする */
+#s2 .mf-lines p { text-wrap: pretty; }

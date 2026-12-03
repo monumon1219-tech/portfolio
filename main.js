@@ -370,6 +370,8 @@
     return '<dl class="rows">' + (rows || []).map(function (r) { return '<div><dt>' + esc(r.label) + '</dt><dd>' + esc(r.text) + '</dd></div>'; }).join("") + '</dl>';
   };
   var linesHTML = function (list) { return [].concat(list || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join(""); };
+  // 見出し用：文の中の「｜」は「スマホではここで改行する」という目印（パソコンでは改行しない。画面には出ない）
+  var headHTML = function (list) { return [].concat(list || []).map(function (t) { return '<span>' + String(t).split("｜").map(esc).join('<br class="sp-br">') + '</span>'; }).join(""); };
 
   // 最初に「強みは2つ」と言い切り、それぞれの詳しい説明へ飛べるようにする
   // 写真がないタイル用の絵：一段ずつ積み上がる階段と、のぼっていく点
@@ -401,7 +403,7 @@
   // Strength 01：左に見出しと文章、右に「つながった3つの円」の図
   $("s1").classList.add("blob-layout");
   $("s1").innerHTML =
-    '<div class="bl-head"><h3>' + linesHTML(ST.title) + '</h3><p class="en">' + esc("Strength 01 — " + (ST.en || "")) + '</p></div>' +
+    '<div class="bl-head"><h3>' + headHTML(ST.title) + '</h3><p class="en">' + esc("Strength 01 — " + (ST.en || "")) + '</p></div>' +
     '<div class="bl-grid"><div class="bl-text">' + (ST.paragraphs || [ST.body]).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join("") + '</div>' +
       '<div class="blob2 reveal" id="blob2"></div></div>' +
     '<div class="mind reveal" id="strength-mind"></div>';
@@ -578,19 +580,98 @@
   if (S2) {
     $("s2").classList.add("manifesto-layout");
     // 見出しまわりは Strength 01 と同じ形（朱色の丸・見出し・下に英字のラベル）
-    $("s2").innerHTML = '<div class="bl-head"><h3>' + linesHTML(S2.title) + '</h3><p class="en">' + esc("Strength 02 — " + (S2.en || "")) + '</p></div>' +
+    $("s2").innerHTML = '<div class="bl-head"><h3>' + headHTML(S2.title) + '</h3><p class="en">' + esc("Strength 02 — " + (S2.en || "")) + '</p></div>' +
       '<div class="mf-lines">' + (S2.lines || []).map(function (t) { return '<p class="reveal">' + esc(t) + '</p>'; }).join("") + '</div>';
   }
 
   /* ---- Origin ---- */
   var O = S.origin;
   $("origin-content").innerHTML =
-    '<div class="strength-intro"><h3>' + esc(O.title) + '</h3><div class="strength-text">' +
-      O.paragraphs.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join("") + '</div></div>' +
+    '<div class="strength-intro"><h3><span class="og-band">' + esc(O.title) + '</span></h3><div class="strength-text">' +
+      // 文章は1文ずつ改行して並べる（「。」で区切る。言葉は content.js のまま）
+      O.paragraphs.map(function (t) { return (t.match(/[^。]+。?/g) || [t]).map(function (s) {
+        // 「｜」は改行してよい場所の目印。区切りごとにひとかたまりにして、言葉の途中では折り返さないようにする
+        return '<p><span class="og-band">' + s.trim().split("｜").map(function (c) { return '<span class="og-ck">' + esc(c) + '</span>'; }).join("") + '</span></p>';
+      }).join(""); }).join("") + '</div></div>' +
     '<div class="gallery">' + O.artworks.map(function (a, n) {
       return '<figure class="reveal">' + media(a.image, a.title || "牛山 門の絵", "ARTWORK " + String(n + 1).padStart(2, "0"), n) +
         (a.title ? '<figcaption>' + esc(a.title) + '</figcaption>' : '') + '</figure>';
     }).join("") + '</div>';
+
+  /* ---- 原点の文字のバグ：文字がときどき別の書体に化けて、すぐ元に戻る ---- */
+  (function () {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var og = document.getElementById("origin"), h3 = og && og.querySelector(".strength-intro h3"); if (!h3) return;
+    var FONTS = ['"DotGothic16"', '"Shippori Mincho"', '"Rampart One"', '"Yuji Syuku"', '"Hachi Maru Pop"', '"Dela Gothic One"'];
+    var head = [], body = [], seen = {};
+    // 1文字ずつ包む。幅の変わらない全角の文字だけを対象にして、行の折り返しが動かないようにする
+    Array.prototype.forEach.call(og.querySelectorAll(".strength-intro h3, .strength-text p"), function (el) {
+      var list = el === h3 ? head : body, nodes = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), nd;
+      while ((nd = w.nextNode())) nodes.push(nd);
+      nodes.forEach(function (node) {                                          // かたまり（og-ck）の中身はそのままに、文字だけを包む
+        var t = node.nodeValue, frag = document.createDocumentFragment();
+        for (var i = 0; i < t.length; i++) {
+          var ch = t.charAt(i);
+          if (ch.charCodeAt(0) >= 0x3040) { var s = document.createElement("span"); s.className = "og-fx"; s.textContent = ch; frag.appendChild(s); list.push(s); seen[ch] = 1; }
+          else frag.appendChild(document.createTextNode(ch));
+        }
+        node.parentNode.replaceChild(frag, node);
+      });
+    });
+    // 使う文字だけを入れた小さな書体ファイルを読み込む
+    var link = document.createElement("link"); link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?family=DotGothic16&family=Rampart+One&family=Yuji+Syuku&family=Hachi+Maru+Pop&family=Dela+Gothic+One&display=swap&text=" + encodeURIComponent(Object.keys(seen).sort().join(""));
+    document.head.appendChild(link);
+    var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+    var flip = function (s, ms) { s.style.fontFamily = pick(FONTS) + ', "Zen Kaku Gothic New", sans-serif'; s.classList.add("is-fx"); clearTimeout(s._t); s._t = setTimeout(function () { s.style.fontFamily = ""; s.classList.remove("is-fx"); }, ms); };
+    var on = false, timer = 0, count = 0;
+    var tick = function () {
+      if (!on) return;
+      count++;
+      if (count % 9 === 0) {                                                   // ときどき、見出し全体がばらばらの書体に化ける
+        var n = 0, burst = setInterval(function () { head.forEach(function (s) { flip(s, 140); }); if (++n > 4) clearInterval(burst); }, 95);
+      } else {
+        flip(pick(head), 160 + Math.random() * 520);
+        var k = 2 + Math.floor(Math.random() * 4); while (k--) flip(pick(body), 140 + Math.random() * 480);
+      }
+      timer = setTimeout(tick, 260 + Math.random() * 620);
+    };
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { on = es[0].isIntersecting; clearTimeout(timer); if (on) tick(); }).observe(og.querySelector(".strength-intro"));
+    else { on = true; tick(); }
+  })();
+
+  /* ---- パソコン：右側で、絵が上から下へゆっくり流れ続ける（2列。途切れずにくり返す）。スマホは今までどおり4枚を並べる ---- */
+  (function () {
+    var oc = document.getElementById("origin-content"), gal = oc && oc.querySelector(".gallery"); if (!gal || !O.artworks || !O.artworks.length) return;
+    var arts = O.artworks.filter(function (a) { return a.image; }); if (arts.length < 2) return;
+    var col = function (order, cls) {
+      var one = order.map(function (k) { return '<button type="button" class="og-mi" data-k="' + k + '" aria-label="絵を大きく見る"><img src="' + esc(arts[k].image) + '" alt="' + esc(arts[k].title || "牛山 門の絵") + '" loading="eager"></button>'; }).join("");
+      return '<div class="og-col ' + cls + '"><div class="og-track">' + one + one + '</div></div>';   // 同じ並びを2回入れて、つなぎ目なく回す
+    };
+    var idx = arts.map(function (_, i) { return i; }), half = Math.ceil(idx.length / 2);
+    var m = document.createElement("div"); m.className = "og-marquee"; m.setAttribute("aria-label", "絵の一覧");
+    m.innerHTML = col(idx, "c1") + col(idx.slice(half).concat(idx.slice(0, half)), "c2");
+    oc.appendChild(m);
+    m.addEventListener("click", function (e) {                                 // 押したら、元の絵と同じ「大きく見る」を開く
+      var b = e.target.closest(".og-mi"); if (!b) return;
+      var f = gal.querySelectorAll("figure")[+b.getAttribute("data-k")]; if (f) f.click();
+    });
+  })();
+
+  /* ---- パソコンの横並び：右の絵（2×2）の高さが、左の文章の高さとぴったり同じになるように絵の幅を決める ---- */
+  (function () {
+    var og = document.getElementById("origin"), intro = og && og.querySelector(".strength-intro"), gal = og && og.querySelector(".gallery"); if (!intro || !gal) return;
+    var fit = function () {
+      if (!window.matchMedia("(min-width: 901px)").matches) { gal.style.removeProperty("--og-gw"); return; }
+      // 文章の列の幅は CSS で固定してあるので、文章の高さは絵の幅に左右されない。1回の計算で決まる
+      var h = intro.getBoundingClientRect().height, gap = 14, box = intro.parentNode.getBoundingClientRect().width, cg = parseFloat(getComputedStyle(intro.parentNode).columnGap) || 40;
+      var want = Math.round(((h - gap) / 2) * .8 * 2 + gap), room = Math.floor(box - intro.getBoundingClientRect().width - cg);
+      gal.style.setProperty("--og-gw", Math.max(260, Math.min(want, room)) + "px");
+    };
+    fit(); window.addEventListener("resize", fit); window.addEventListener("load", fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    setTimeout(fit, 600);
+  })();
 
   /* ---- 絵に触ると反応する：カーソルに合わせて傾く・浮く。クリックで大きく見る ---- */
   (function () {
@@ -706,9 +787,16 @@
         ln.style.display = "block"; ln.style.marginLeft = (-gap / fs).toFixed(4) + "em";
       });
     });
+    // 原点：とても大きな見出しは、文字の左の余白のぶんだけ内側に見える。下の文章の左端と目でそろうように寄せる
+    var oh = document.querySelector("#origin .strength-intro h3"), op = document.querySelector("#origin .strength-text p");
+    if (oh && op) {
+      var bearing = function (el) { var c = getComputedStyle(el); cx.font = c.fontWeight + " " + c.fontSize + " " + c.fontFamily; return -cx.measureText((el.textContent || "").charAt(0)).actualBoundingBoxLeft; };
+      oh.style.marginLeft = (-(bearing(oh) - bearing(op))).toFixed(2) + "px";
+    }
   };
   alignHeads();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignHeads);
+  window.addEventListener("resize", alignHeads);
 
   // 動きの付いていなかった文字（各見出し・本文・名前など）にも、同じ「下からふわっと出る」動きを付ける
   var targets = document.querySelectorAll(".reveal, .section-head, .steps li, .rows > div, .bl-head h3, .bl-head .en, .bl-text p, #origin .strength-intro h3, #origin .strength-text p, .pf-name h3, .pf-name p, .showcase-caption");
@@ -829,9 +917,9 @@
       // 文字や絵のある場所は避ける（読みやすさを守る）
       var r0 = og.getBoundingClientRect(); keep = [];
       Array.prototype.forEach.call(og.querySelectorAll(".section-head, .strength-intro h3, .strength-text p, .gallery figure"), function (el) {
-        var r = el.getBoundingClientRect(), pad = u * .6;
+        var r = el.getBoundingClientRect(), pad = u * (el.matches(".strength-intro h3") ? .15 : .6);   // 見出しのすぐ上にも1段ぶん図形が出せるよう、見出しのまわりだけ空きを小さくする
         // 見出し（「Origin」と「原点は、絵。」）の行は、横いっぱいに部品を出さない。文字の横に図形が並ぶと読みづらいため
-        var row = el.matches(".section-head, .strength-intro h3");
+        var row = el.matches(".section-head, .strength-intro h3, .strength-text p, .gallery figure");   // 流れる絵（.og-marquee）は、その場所だけ図形を出さない   // 絵の左右にも図形を出さない
         keep.push([row ? -u : r.left - r0.left - pad, r.top - r0.top - pad, row ? W + u : r.right - r0.left + pad, r.bottom - r0.top + pad]);
       });
     };
@@ -870,8 +958,9 @@
         var zone = hash(cx >> 2, cy >> 2, Math.floor(t / 1.1 + hash(cx >> 2, cy >> 2, 5) * 3)), busy = zone > .7 - .5 * I;
         var sp = .16 + hash(cx, cy, 9) * .5, step = Math.floor(t / sp), h = hash(cx + 1, cy + 1, step), h2 = hash(cx + 7, cy + 3, step + 11);
         var lim = busy ? .3 + .42 * I : .03 + .2 * I;
+        if (W <= 900 && H - y < u * 5.5) lim = Math.min(.9, lim + .36);          // スマホ：絵の下の帯は図形を多めに出す
         if (h > lim) continue;
-        var k = h / lim, big = h2 > 1 - .1 * I ? 2 : 1, w = u * big;         // ときどき2マスぶんの大きな部品
+        var k = h / lim, big = h2 > 1 - .1 * I ? 2 : 1; if (big > 1 && (blocked(x + u, y) || blocked(x, y + u) || blocked(x + u, y + u) || blocked(x + u * 2, y) || blocked(x + u * 2, y + u))) big = 1; var w = u * big;         // ときどき2マスぶんの大きな部品
         ctx.globalAlpha = (busy ? .9 : .55) + .1 * I;
         if (k < .3) shape(0, x, y, w, w, h2 > .8 ? INK2 : GREY, split);
         else if (k < .56) shape(1, x - (h2 > .85 ? u * .3 : 0), y - (h2 > .85 ? u * .3 : 0), w * (h2 > .85 ? 1.6 : 1), w * (h2 > .85 ? 1.6 : 1), COL[Math.floor(h2 * COL.length)], split * .6);
