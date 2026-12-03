@@ -242,9 +242,9 @@
 
     var grid = $("sc-grid"), view = $("sc-view"), thumbs = Array.prototype.slice.call(grid.querySelectorAll(".sc-thumb")), active = -1;
     function slidesOf(it) {
-      var list = [it.image].concat(it.slides || []);                 // slides：2枚目以降の画像（content.js で追加）
+      var list = [it.video || it.image].concat(it.slides || []);       // video：1枚目を動画にする作品（image は一覧用の静止画）                 // slides：2枚目以降の画像（content.js で追加）
       var out = list.map(function (src) { return { src: src }; });
-      if (!(it.slides && it.slides.length)) for (var k = 0; k < extra; k++) out.push({ src: "" });
+      if (!(it.slides && it.slides.length) && !it.video) for (var k = 0; k < extra; k++) out.push({ src: "" });   // 動画1本の作品には仮の枠を足さない
       return out;
     }
     function show(i, user) {
@@ -257,14 +257,17 @@
       // 上の帯：左に丸いアイコン、その右に小さなラベルと作品名、右端にメニューの線（SNSの投稿の上の部分のように）
       $("sc-top").innerHTML = '<span class="sc-ava">' + (S.showcase.avatar ? '<img src="' + esc(S.showcase.avatar) + '" alt="">' : '') + '</span>' +
         '<span class="sc-ttl"><span class="sc-tag">' + esc(it.tag || "") + '</span><h3>' + esc(it.title || "") + '</h3></span>' +
-        (it.link ? '<a class="more" href="' + esc(it.link) + '" target="_blank" rel="noopener">見る<i></i></a>' : '') +
         '<span class="sc-menu" aria-hidden="true"><i></i><i></i></span>';
       $("sc-dots").innerHTML = sl.map(function (s, k) { return '<i' + (k === 0 ? ' class="on"' : '') + '></i>'; }).join("");
       view.innerHTML =
         sl.map(function (s, k) {
-          return '<figure class="sc-slide' + (it.fit === "contain" && k === 0 ? " fit-contain" : "") + (s.src ? "" : " is-empty") + '">' +
+          return '<figure class="sc-slide' + (it.fit === "contain" ? " fit-contain" : "") + (s.src ? "" : " is-empty") + '">' +
             '<span class="sc-badge">' + (k + 1) + '</span>' +
-            (s.src ? '<img src="' + esc(s.src) + '" alt="' + esc(it.title) + "（" + (k + 1) + '枚目）" loading="' + (k ? "lazy" : "eager") + '">'
+            (s.src ? (/\.(mp4|webm)$/i.test(s.src)    // 動画のスライド：音なしでくり返す。見えているときだけ再生する（同じ名前の .jpg を最初の1コマとして使う）
+                       ? '<video src="' + esc(s.src) + '" poster="' + esc(s.src.replace(/\.(mp4|webm)$/i, ".jpg")) + '" muted loop playsinline preload="metadata" aria-label="' + esc(it.title) + "（" + (k + 1) + '枚目・動画）"></video>' + (it.sound ? '<button type="button" class="sc-snd" aria-pressed="false">音を出す</button>' : '')
+                       : (it.link && k === 0    // リンクつきの作品：絵を押すと元の投稿を新しいタブで開く
+                           ? '<a class="sc-link" href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(s.src) + '" alt="' + esc(it.title) + '" loading="eager"><span class="sc-link-btn">' + esc(it.linkLabel || "見る") + '</span></a>'
+                           : '<img src="' + esc(s.src) + '" alt="' + esc(it.title) + "（" + (k + 1) + '枚目）" loading="' + (k ? "lazy" : "eager") + '">'))
                    : '<span class="sc-empty">' + (k + 1) + ' 枚目<small>あとで追加</small></span>') + '</figure>';
         }).join("") +
         '<p class="sc-end">' + sl.length + ' 枚</p>';
@@ -288,8 +291,18 @@
       var k = cur(), n2 = view.querySelectorAll(".sc-slide").length;
       Array.prototype.forEach.call($("sc-dots").children, function (dEl, q) { dEl.className = q === k ? "on" : ""; });
       $("sc-prev").hidden = k <= 0; $("sc-next").hidden = k >= n2 - 1;
+      Array.prototype.forEach.call(view.querySelectorAll(".sc-slide"), function (sl2, q) {   // 動画は、いま見えているスライドだけ流す
+        var v = sl2.querySelector("video"); if (!v) return;
+        if (q === k) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else { v.pause(); }
+      });
     }
     view.addEventListener("scroll", syncSlide, { passive: true });
+    view.addEventListener("click", function (e) {                              // 音つきの動画：ボタンで音を出す／消す
+      var b = e.target.closest(".sc-snd"); if (!b) return;
+      var v = b.parentNode.querySelector("video"); if (!v) return;
+      v.muted = !v.muted; b.textContent = v.muted ? "音を出す" : "音を消す"; b.setAttribute("aria-pressed", String(!v.muted));
+      if (!v.muted) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    });
     $("sc-prev").addEventListener("click", function () { goSlide(cur() - 1); });
     $("sc-next").addEventListener("click", function () { goSlide(cur() + 1); });
     view.addEventListener("keydown", function (e) {
@@ -959,6 +972,7 @@
         var sp = .16 + hash(cx, cy, 9) * .5, step = Math.floor(t / sp), h = hash(cx + 1, cy + 1, step), h2 = hash(cx + 7, cy + 3, step + 11);
         var lim = busy ? .3 + .42 * I : .03 + .2 * I;
         if (W <= 900 && H - y < u * 5.5) lim = Math.min(.9, lim + .36);          // スマホ：絵の下の帯は図形を多めに出す
+        if (W > 900 && H - y < u * 3.7) lim = Math.min(.9, lim + (H - y < u * 1.6 ? .5 : .3));   // パソコン：文章の下の帯も図形を多めに。いちばん下の段は特に埋める
         if (h > lim) continue;
         var k = h / lim, big = h2 > 1 - .1 * I ? 2 : 1; if (big > 1 && (blocked(x + u, y) || blocked(x, y + u) || blocked(x + u, y + u) || blocked(x + u * 2, y) || blocked(x + u * 2, y + u))) big = 1; var w = u * big;         // ときどき2マスぶんの大きな部品
         ctx.globalAlpha = (busy ? .9 : .55) + .1 * I;
