@@ -9,7 +9,7 @@
 
   // 画像があれば <img>、なければ仮の枠を返す
   function media(src, alt, label, n) {
-    if (src) return '<img src="' + esc(src) + '" alt="' + esc(alt || "") + '" loading="lazy">';
+    if (src) return '<img src="' + esc(src) + '" alt="' + esc(alt || "") + '" loading="lazy" decoding="async">';
     return '<div class="ph ph-' + ((n % 4) + 1) + '"><span class="mono">' + esc(label) + '</span></div>';
   }
 
@@ -266,8 +266,8 @@
             (s.src ? (/\.(mp4|webm)$/i.test(s.src)    // 動画のスライド：音なしでくり返す。見えているときだけ再生する（同じ名前の .jpg を最初の1コマとして使う）
                        ? '<video src="' + esc(s.src) + '" poster="' + esc(s.src.replace(/\.(mp4|webm)$/i, ".jpg")) + '" muted loop playsinline preload="metadata" aria-label="' + esc(it.title) + "（" + (k + 1) + '枚目・動画）"></video>' + (it.sound ? '<button type="button" class="sc-snd" aria-pressed="false">音を出す</button>' : '')
                        : (it.link && k === 0    // リンクつきの作品：絵を押すと元の投稿を新しいタブで開く
-                           ? '<a class="sc-link" href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(s.src) + '" alt="' + esc(it.title) + '" loading="eager"><span class="sc-link-btn">' + esc(it.linkLabel || "見る") + '</span></a>'
-                           : '<img src="' + esc(s.src) + '" alt="' + esc(it.title) + "（" + (k + 1) + '枚目）" loading="' + (k ? "lazy" : "eager") + '">'))
+                           ? '<a class="sc-link" href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(s.src) + '" alt="' + esc(it.title) + '" loading="eager" decoding="async"><span class="sc-link-btn">' + esc(it.linkLabel || "見る") + '</span></a>'
+                           : '<img src="' + esc(s.src) + '" alt="' + esc(it.title) + "（" + (k + 1) + '枚目）" loading="' + (k ? "lazy" : "eager") + '" decoding="async">'))
                    : '<span class="sc-empty">' + (k + 1) + ' 枚目<small>あとで追加</small></span>') + '</figure>';
         }).join("") +
         '<p class="sc-end">' + sl.length + ' 枚</p>';
@@ -513,7 +513,13 @@
       gB.setAttribute("x1", p[2].x.toFixed(1)); gB.setAttribute("x2", p[2].x.toFixed(1));
       gB.setAttribute("y1", (p[2].y - p[2].r).toFixed(1)); gB.setAttribute("y2", (p[2].y + p[2].r).toFixed(1));
     }
-    function loop(t) { if (visible && !reduce) draw(t); requestAnimationFrame(loop); }
+    var odd = false;
+    function loop(t) {
+      // くっつき終わったあとは、ごくゆっくり漂うだけなので1コマおきに描く（見た目は同じで、負荷は半分）
+      odd = !odd;
+      if (visible && !reduce && (odd || startAt < 0 || t - startAt < 3300)) draw(t);
+      requestAnimationFrame(loop);
+    }
     // 図が画面に入るたびに、離れた状態からもう一度くっつく
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (en) {
@@ -658,7 +664,7 @@
     var oc = document.getElementById("origin-content"), gal = oc && oc.querySelector(".gallery"); if (!gal || !O.artworks || !O.artworks.length) return;
     var arts = O.artworks.filter(function (a) { return a.image; }); if (arts.length < 2) return;
     var col = function (order, cls) {
-      var one = order.map(function (k) { return '<button type="button" class="og-mi" data-k="' + k + '" aria-label="絵を大きく見る"><img src="' + esc(arts[k].image) + '" alt="' + esc(arts[k].title || "牛山 門の絵") + '" loading="eager"></button>'; }).join("");
+      var one = order.map(function (k) { return '<button type="button" class="og-mi" data-k="' + k + '" aria-label="絵を大きく見る"><img src="' + esc(arts[k].image) + '" alt="' + esc(arts[k].title || "牛山 門の絵") + '" loading="eager" decoding="async"></button>'; }).join("");
       return '<div class="og-col ' + cls + '"><div class="og-track">' + one + one + '</div></div>';   // 同じ並びを2回入れて、つなぎ目なく回す
     };
     var idx = arts.map(function (_, i) { return i; }), half = Math.ceil(idx.length / 2);
@@ -826,7 +832,7 @@
     var cv = document.createElement("canvas");
     cv.className = "bg-trace"; cv.setAttribute("aria-hidden", "true");
     document.body.insertBefore(cv, document.body.firstChild);
-    var ctx = cv.getContext("2d"), G = 68, R = 96, LIFE = 1700, pts = [], running = false, W = 0, H = 0;
+    var ctx = cv.getContext("2d"), G = 68, R = 96, LIFE = 1700, pts = [], running = false, W = 0, H = 0, dirty = null;
     var mask = document.createElement("canvas"), mx = mask.getContext("2d");     // なぞった跡（光の当たっている範囲）
     var resize = function () {
       var d = Math.min(window.devicePixelRatio || 1, 2);
@@ -862,8 +868,14 @@
       var sx = 0, sy = 0, seen = {}, i, p, life;
       while (pts.length && now - pts[0].t > LIFE) pts.shift();
       ctx.globalCompositeOperation = "source-over";
-      ctx.clearRect(0, 0, W, H); mx.clearRect(0, 0, W, H);
+      // 軽くするため、画面全体ではなく「なぞった跡のまわり」だけを消して描き直す（見た目は同じ）
+      if (dirty) { ctx.clearRect(dirty[0], dirty[1], dirty[2], dirty[3]); mx.clearRect(dirty[0], dirty[1], dirty[2], dirty[3]); dirty = null; }
       if (!pts.length) { running = false; return; }
+      var PAD = R + G * 1.4, bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
+      for (i = 0; i < pts.length; i++) { p = pts[i]; if (p.x - PAD < bx0) bx0 = p.x - PAD; if (p.y - PAD < by0) by0 = p.y - PAD; if (p.x + PAD > bx1) bx1 = p.x + PAD; if (p.y + PAD > by1) by1 = p.y + PAD; }
+      bx0 = Math.max(0, Math.floor(bx0 / 2) * 2); by0 = Math.max(0, Math.floor(by0 / 2) * 2); bx1 = Math.min(W, Math.ceil(bx1 / 2) * 2); by1 = Math.min(H, Math.ceil(by1 / 2) * 2);
+      if (bx1 <= bx0 || by1 <= by0) { requestAnimationFrame(loop); return; }
+      dirty = [bx0, by0, bx1 - bx0, by1 - by0];
       ctx.lineWidth = 1; ctx.strokeStyle = "rgba(23,23,28,.7)";
       for (i = 0; i < pts.length; i++) {
         p = pts[i]; life = (now - p.t) / LIFE;
@@ -883,9 +895,11 @@
       var rb = ctx.createLinearGradient(-sx % 1200 - 1200, 0, -sx % 1200 + W + 1200, H * .6), off = now / 9000;
       for (i = 0; i <= 12; i++) rb.addColorStop(i / 12, "hsl(" + Math.round(((i / 12 * 3 + off) % 1) * 360) + ",92%,56%)");
       ctx.globalCompositeOperation = "source-in";
-      ctx.fillStyle = rb; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = rb; ctx.fillRect(dirty[0], dirty[1], dirty[2], dirty[3]);
       ctx.globalCompositeOperation = "destination-in";
-      ctx.drawImage(mask, 0, 0, W, H);
+      ctx.save(); ctx.beginPath(); ctx.rect(dirty[0], dirty[1], dirty[2], dirty[3]); ctx.clip();
+      ctx.drawImage(mask, dirty[0] / 2, dirty[1] / 2, dirty[2] / 2, dirty[3] / 2, dirty[0], dirty[1], dirty[2], dirty[3]);
+      ctx.restore();
       requestAnimationFrame(loop);
     };
     var at = function (px, py) {
