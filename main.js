@@ -241,6 +241,13 @@
     var cap = sec.querySelector(".showcase-caption"); if (cap) cap.style.display = "none";
 
     var grid = $("sc-grid"), view = $("sc-view"), thumbs = Array.prototype.slice.call(grid.querySelectorAll(".sc-thumb")), active = -1;
+    // 一覧の小さい画像：作品の場所が近づいたら、横に隠れている分もまとめて読み込む（横に送ったときにすぐ見えるように）
+    (function () {
+      function loadAll() { Array.prototype.forEach.call(grid.querySelectorAll("img"), function (m) { m.loading = "eager"; m.decoding = "auto"; }); }
+      if (!("IntersectionObserver" in window)) { loadAll(); return; }
+      var tio = new IntersectionObserver(function (en) { if (en.some(function (e) { return e.isIntersecting; })) { loadAll(); tio.disconnect(); } }, { rootMargin: "1500px 0px" });
+      tio.observe(sec);
+    })();
     function slidesOf(it) {
       var list = [it.video || it.image].concat(it.slides || []);       // video：1枚目を動画にする作品（image は一覧用の静止画）                 // slides：2枚目以降の画像（content.js で追加）
       var out = list.map(function (src) { return { src: src }; });
@@ -266,8 +273,8 @@
             (s.src ? (/\.(mp4|webm)$/i.test(s.src)    // 動画のスライド：音なしでくり返す。見えているときだけ再生する（同じ名前の .jpg を最初の1コマとして使う）
                        ? '<video src="' + esc(s.src) + '" poster="' + esc(s.src.replace(/\.(mp4|webm)$/i, ".jpg")) + '" muted loop playsinline preload="metadata" aria-label="' + esc(it.title) + "（" + (k + 1) + '枚目・動画）"></video>' + (it.sound ? '<button type="button" class="sc-snd" aria-pressed="false">音を出す</button>' : '')
                        : (it.link && k === 0    // リンクつきの作品：絵を押すと元の投稿を新しいタブで開く
-                           ? '<a class="sc-link" href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(s.src) + '" alt="' + esc(it.title) + '" loading="eager" decoding="async"><span class="sc-link-btn">' + esc(it.linkLabel || "見る") + '</span></a>'
-                           : '<img src="' + esc(s.src) + '" alt="' + esc(it.title) + "（" + (k + 1) + '枚目）" loading="' + (k ? "lazy" : "eager") + '" decoding="async">'))
+                           ? '<a class="sc-link" href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(s.src) + '" alt="' + esc(it.title) + '" loading="eager"><span class="sc-link-btn">' + esc(it.linkLabel || "見る") + '</span></a>'
+                           : '<img src="' + esc(s.src) + '" alt="' + esc(it.title) + "（" + (k + 1) + '枚目）" loading="eager">'))
                    : '<span class="sc-empty">' + (k + 1) + ' 枚目<small>あとで追加</small></span>') + '</figure>';
         }).join("") +
         '<p class="sc-end">' + sl.length + ' 枚</p>';
