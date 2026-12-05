@@ -366,7 +366,10 @@
     function fitRows() {
       if (window.matchMedia("(max-width: 900px)").matches) { grid.style.height = ""; return; }
       var t0 = thumbs[0], inner = grid.firstChild, gap = parseFloat(getComputedStyle(inner).rowGap) || 0, cs = getComputedStyle(grid);
-      grid.style.height = Math.round(t0.offsetHeight * 3 + gap * 2 + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) + "px";
+      // 段の数：3段を基本に、右の白い枠の下の端にいちばん近くなる段数にする（画面の幅によって一覧の下が大きく空かないように）
+      var pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), card = split.querySelector(".sc-phone"), rows = 3;
+      if (card && t0.offsetHeight > 0) rows = Math.max(3, Math.round((card.getBoundingClientRect().bottom - grid.getBoundingClientRect().top - pad + gap) / (t0.offsetHeight + gap)));
+      grid.style.height = Math.round(t0.offsetHeight * rows + gap * (rows - 1) + pad) + "px";
       reqRoll();
     }
     window.addEventListener("resize", fitRows);
