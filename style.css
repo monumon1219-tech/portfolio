@@ -1669,3 +1669,6 @@ a { color: inherit; text-decoration: none; }
 
 /* 作品の一覧：送ったときに、入ってくる画像を薄い状態から出さない（すぐ見える明るさで出す） */
 .sc-thumb { opacity: var(--base); transition: box-shadow .3s; }
+
+/* 作品の一覧（PC）：画像の大きさをウィンドウの高さに合わせて縮めない（低いウィンドウでも、右の白い枠とつり合う大きさのまま） */
+@media (min-width: 901px) { .sc-grid-in { max-width: min(100%, 640px); } }
