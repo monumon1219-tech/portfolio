@@ -1677,6 +1677,8 @@ a { color: inherit; text-decoration: none; }
 
 /* 原点（PC）：文章と絵のまとまり全体を、右端まで寄せる（絵の右に余白を残さない） */
 @media (min-width: 901px) {
-  #origin.section { padding-left: calc(8vw + clamp(14px, 1.5vw, 22px)); padding-right: 0; }
-  #origin .og-marquee { padding-right: 0; }      /* 絵の右の余白をなくして、ウィンドウの右端まで寄せる */
+  #origin.section { padding-left: 8vw; padding-right: 0; }      /* 絵の右には、左と同じ細い白い枠だけを残す */
 }
+
+/* 原点（PC）：流れる絵の角を丸めない */
+@media (min-width: 901px) { #origin .og-mi img { border-radius: 0; } }
