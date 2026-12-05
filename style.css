@@ -1672,3 +1672,5 @@ a { color: inherit; text-decoration: none; }
 
 /* 作品の一覧（PC）：画像の大きさをウィンドウの高さに合わせて縮めない（低いウィンドウでも、右の白い枠とつり合う大きさのまま） */
 @media (min-width: 901px) { .sc-grid-in { max-width: min(100%, 640px); } }
+/* 作品（PC）：左の一覧を少し広く、右の白い枠を少し狭く分ける。幅の狭いウィンドウでも、一覧の3段が白い枠と同じ高さまで届くように */
+@media (min-width: 901px) { .sc-split { grid-template-columns: minmax(0, 1.27fr) minmax(0, 1fr); } }

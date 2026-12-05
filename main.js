@@ -364,9 +364,19 @@
     var reqRoll = function () { if (!rollTick) { rollTick = true; requestAnimationFrame(roll); } };
     // 一覧は、ちょうど3段ぶんが見える高さにする（PC幅）
     function fitRows() {
-      if (window.matchMedia("(max-width: 900px)").matches) { grid.style.height = ""; return; }
+      if (window.matchMedia("(max-width: 900px)").matches) { grid.style.height = ""; if (grid.firstChild) grid.firstChild.style.maxWidth = ""; return; }
       var t0 = thumbs[0], inner = grid.firstChild, gap = parseFloat(getComputedStyle(inner).rowGap) || 0, cs = getComputedStyle(grid);
-      grid.style.height = Math.round(t0.offsetHeight * 3 + gap * 2 + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) + "px";
+      // 画像の大きさ：4列3段のまま、3段目の下が右の白い枠の下とそろう大きさにする（ウィンドウの幅や高さが変わっても、同じつり合いで見えるように）
+      var pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), card = split.querySelector(".sc-phone");
+      inner.style.maxWidth = "";
+      if (card) {
+        var colGap = parseFloat(getComputedStyle(inner).columnGap) || 0;
+        var room = card.getBoundingClientRect().bottom - grid.getBoundingClientRect().top - pad - gap * 2;      // 3段ぶんに使える高さ
+        var want = (room / 3) * 0.8 * 4 + colGap * 3;                                                          // そのときの4列ぶんの幅（画像は 4:5）
+        var avail = grid.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        if (want > 120) inner.style.maxWidth = Math.floor(Math.min(want, avail)) + "px";
+      }
+      grid.style.height = Math.round(t0.offsetHeight * 3 + gap * 2 + pad) + "px";
       reqRoll();
     }
     window.addEventListener("resize", fitRows);
