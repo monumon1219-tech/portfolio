@@ -1679,3 +1679,6 @@ a { color: inherit; text-decoration: none; }
 @media (min-width: 901px) {
   #origin.section { padding-left: 8vw; padding-right: 0; }      /* 絵の右には、左と同じ細い白い枠だけを残す */
 }
+
+/* 原点（PC）：文章の左端を、下の「強み」の枠の左端にそろえる（文章の幅と絵の位置はそのまま） */
+@media (min-width: 901px) { #origin .strength-intro { margin-left: -2.5vw; margin-right: 2.5vw; } }
