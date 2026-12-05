@@ -1679,6 +1679,3 @@ a { color: inherit; text-decoration: none; }
 @media (min-width: 901px) {
   #origin.section { padding-left: 8vw; padding-right: 0; }      /* 絵の右には、左と同じ細い白い枠だけを残す */
 }
-
-/* 原点（PC）：流れる絵の角を丸めない */
-@media (min-width: 901px) { #origin .og-mi img { border-radius: 0; } }
