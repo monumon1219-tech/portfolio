@@ -1682,3 +1682,111 @@ a { color: inherit; text-decoration: none; }
 
 /* 原点（PC）：文章の左端を、下の「強み」の枠の左端にそろえる（文章の幅と絵の位置はそのまま） */
 @media (min-width: 901px) { #origin .strength-intro { margin-left: -2.5vw; margin-right: 2.5vw; } }
+
+/* ================= 制作でのAIの使い方：「強み」と同じ見た目（生成りの枠・白いカード・朱色の点）で、見出し → 3枚のカード → 下にまとめの枠 ================= */
+.aiuse { padding: clamp(72px, 10vw, 140px) calc(var(--pad) + clamp(8px, 1.5vw, 24px)); background: var(--bg); }
+.aiuse-panel { background: var(--tint); border-radius: var(--radius); padding: clamp(18px, 2.6vw, 36px) clamp(10px, 1.4vw, 20px) clamp(10px, 1.4vw, 20px); }
+.aiuse-panel .section-head { margin: 0 0 clamp(18px, 2.4vw, 32px) clamp(10px, 1.6vw, 24px); }
+.aiuse-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 20px); }
+.aiuse-card { display: flex; flex-direction: column; background: #fff; border-radius: var(--radius); padding: clamp(22px, 2.6vw, 34px) clamp(20px, 2.6vw, 34px) clamp(24px, 2.8vw, 36px); }
+.aiuse-card .aiuse-no { font-family: var(--mono), "Zen Kaku Gothic New", sans-serif; font-size: 13px; font-weight: 500; letter-spacing: .06em; line-height: 1.6; color: var(--accent); }
+.aiuse-card h3 { margin-top: 6px; font-size: clamp(22px, 2.4vw, 30px); font-weight: 900; letter-spacing: .06em; line-height: 1.4; }
+.aiuse-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: clamp(12px, 1.4vw, 18px); }
+.aiuse-tools span { border: 1px solid rgba(23, 23, 28, .2); border-radius: 999px; padding: 2px 12px; font-family: var(--en), "Zen Kaku Gothic New", sans-serif; font-size: 13px; font-weight: 500; letter-spacing: .02em; line-height: 1.7; }
+.aiuse-card p { font-size: 15px; font-weight: 500; line-height: 1.9; letter-spacing: .02em; color: var(--sub); }
+.aiuse-tools + p { margin-top: clamp(14px, 1.6vw, 20px); }
+.aiuse-judge { margin-top: auto; padding-top: clamp(18px, 2vw, 26px); }
+.aiuse-judge::before { content: ""; display: block; height: 1px; background: var(--line); margin-bottom: clamp(14px, 1.6vw, 20px); }
+.aiuse-card .aiuse-label { font-size: 13px; font-weight: 700; letter-spacing: .12em; color: var(--ink); margin-bottom: 6px; }
+.aiuse-note { margin-top: clamp(10px, 1.4vw, 20px); background: #fff; border-radius: var(--radius); padding: clamp(22px, 2.8vw, 38px) clamp(20px, 2.6vw, 34px); text-align: center; font-size: clamp(15px, 1.35vw, 18px); font-weight: 700; line-height: 2.1; letter-spacing: .06em; }
+@media (max-width: 900px) {
+  .aiuse-cards { grid-template-columns: 1fr; }
+  .aiuse-card p br, .aiuse-note br { display: none; }
+  .aiuse-note { text-align: left; }
+}
+.aiuse-card p br { display: none; }
+
+/* 制作でのAIの使い方：文章を短くし、「AIで」「自分で」の2行で見分けられるようにする */
+.aiuse-rows { margin-top: clamp(16px, 1.8vw, 24px); border-top: 1px solid var(--line); }
+.aiuse-rows > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: start; padding: clamp(14px, 1.6vw, 20px) 0; border-bottom: 1px solid var(--line); }
+.aiuse-rows > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.aiuse-rows dt { margin-top: 3px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .06em; line-height: 24px; text-align: center; }
+.aiuse-rows dt.is-ai { background: var(--accent); }
+.aiuse-rows dd { font-size: clamp(15px, 1.25vw, 17px); font-weight: 700; line-height: 1.8; letter-spacing: .04em; color: var(--ink); }
+@media (max-width: 900px) {
+  .aiuse-rows dd br { display: none; }
+}
+
+/* ================= 制作でのAIの使い方（作り直し）：一文 → 1本の流れ → 実際の作品 ================= */
+.aiuse-lead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(20px, 4vw, 64px); align-items: center; background: #fff; border-radius: var(--radius); padding: clamp(26px, 3.6vw, 52px) clamp(22px, 3.4vw, 48px); }
+.aiuse-lead h3 { font-size: clamp(22px, 2.9vw, 38px); font-weight: 900; line-height: 1.6; letter-spacing: .06em; }
+.aiuse-lead p { font-size: 15px; font-weight: 500; line-height: 2.1; letter-spacing: .04em; color: #33333a; }
+.aiflow { margin-top: clamp(10px, 1.4vw, 20px); background: #fff; border-radius: var(--radius); padding: clamp(26px, 3.4vw, 48px) clamp(22px, 3.4vw, 48px); }
+.aiflow-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto auto; column-gap: clamp(16px, 2.6vw, 40px); list-style: none; }
+.aiflow-step { display: grid; grid-template-rows: subgrid; grid-row: span 3; }
+.aiflow-ai, .aiflow-me { font-size: clamp(15px, 1.25vw, 17px); font-weight: 700; line-height: 1.8; letter-spacing: .04em; color: var(--ink); }
+.aiflow-ai b, .aiflow-me b { display: block; width: 64px; margin-bottom: 8px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .06em; line-height: 24px; text-align: center; }
+.aiflow-ai b { background: var(--accent); }
+.aiflow-ai { padding-bottom: clamp(18px, 2vw, 26px); }
+.aiflow-me { padding-top: clamp(18px, 2vw, 26px); }
+/* 3つの工程を、1本の線でつなぐ（線の上がAI、下が自分） */
+.aiflow-node { position: relative; padding: clamp(18px, 2vw, 26px) 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
+.aiflow-step + .aiflow-step .aiflow-node::after { content: ""; position: absolute; left: calc(clamp(16px, 2.6vw, 40px) * -1); top: -2px; width: clamp(16px, 2.6vw, 40px); height: 2px; background: var(--ink); }
+.aiflow-node::before { content: ""; position: absolute; left: 0; top: -7px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px #fff; z-index: 1; }
+.aiflow-node h4 { margin-top: 4px; font-size: clamp(20px, 2.2vw, 28px); font-weight: 900; letter-spacing: .06em; line-height: 1.4; }
+.aiflow-node .aiuse-no, .aicase .aiuse-no { font-family: var(--mono), "Zen Kaku Gothic New", sans-serif; font-size: 13px; font-weight: 500; letter-spacing: .06em; line-height: 1.6; color: var(--accent); }
+.aiflow-node .aiuse-tools { margin-top: 10px; }
+.aicase { margin-top: clamp(10px, 1.4vw, 20px); display: grid; grid-template-columns: clamp(150px, 17vw, 220px) minmax(0, 1fr); gap: clamp(20px, 3.4vw, 52px); align-items: center; background: #fff; border-radius: var(--radius); padding: clamp(22px, 3vw, 40px) clamp(22px, 3.4vw, 48px); }
+.aicase-img img { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 10px; }
+.aicase h4 { margin-top: 4px; font-size: clamp(20px, 2.2vw, 28px); font-weight: 900; letter-spacing: .06em; line-height: 1.4; }
+.aicase-rows { margin-top: clamp(14px, 1.8vw, 24px); border-top: 1px solid var(--line); }
+.aicase-rows > div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 16px; padding: clamp(12px, 1.5vw, 18px) 0; border-bottom: 1px solid var(--line); }
+.aicase-rows dt { font-size: 13px; font-weight: 700; letter-spacing: .1em; line-height: 2.1; color: var(--sub); }
+.aicase-rows dd { font-size: clamp(15px, 1.25vw, 17px); font-weight: 700; line-height: 1.8; letter-spacing: .04em; }
+.aicase-rows dd.is-todo { font-weight: 500; color: #a09f9a; }
+@media (max-width: 900px) {
+  .aiuse-lead { grid-template-columns: 1fr; }
+  .aiflow-steps { display: block; }
+  .aiflow-step { display: flex; flex-direction: column; }
+  .aiflow-step + .aiflow-step { margin-top: 34px; }
+  .aiflow-node { order: -1; border-bottom: 0; padding-bottom: 16px; }
+  .aiflow-step + .aiflow-step .aiflow-node::after { display: none; }
+  .aiflow-ai { padding-bottom: 0; }
+  .aiflow-me { padding-top: 14px; }
+  .aiflow-ai b, .aiflow-me b { margin-bottom: 4px; }
+  .aicase { grid-template-columns: 1fr; }
+  .aicase-img { max-width: 180px; }
+  .aicase-rows > div { grid-template-columns: 1fr; gap: 0; }
+}
+.aiuse-lead h3 { font-size: clamp(20px, 2.5vw, 32px); }
+@media (min-width: 901px) { .aiuse-lead h3 { white-space: nowrap; } }
+@media (max-width: 900px) { .aiflow-ai br, .aiflow-me br { display: none; } }
+
+/* 制作でのAIの使い方：使用ツールは公式ロゴのアイコンで見せ、「AIで」「自分で」の文章は2文に増やす */
+.aiflow-node .aiuse-tools { list-style: none; padding: 0; margin-top: 14px; gap: 10px 18px; }
+.aiflow-node .aiuse-tools li { display: flex; align-items: center; gap: 8px; font-family: var(--en), "Zen Kaku Gothic New", sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--ink); }
+.aiuse-ic { flex: none; display: block; width: 32px; height: 32px; object-fit: contain; }
+.aiflow-ai, .aiflow-me { font-size: 15px; font-weight: 500; line-height: 2; color: #33333a; }
+
+/* ================= 制作でのAIの使い方：左に角丸の写真・右に見出しと文章の3段。段の間は細い区切り線 ================= */
+.aisteps { list-style: none; margin-top: clamp(10px, 1.4vw, 20px); background: #fff; border-radius: var(--radius); padding: clamp(8px, 1.2vw, 16px) clamp(22px, 3.4vw, 48px); }
+.aistep { position: relative; display: grid; grid-template-columns: clamp(200px, 27vw, 340px) minmax(0, 1fr); column-gap: clamp(20px, 3.2vw, 48px); align-items: center; padding: clamp(26px, 3.2vw, 44px) 0; }
+.aistep + .aistep { border-top: 1px solid var(--line); }
+.aistep-img { margin: 0; }
+.aistep-img img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: clamp(16px, 1.8vw, 24px); }
+.aistep-no { font-family: var(--mono), "Zen Kaku Gothic New", sans-serif; font-size: 13px; font-weight: 500; letter-spacing: .08em; line-height: 1.6; color: var(--accent); }
+.aistep h4 { margin-top: 4px; font-size: clamp(20px, 2.2vw, 28px); font-weight: 900; letter-spacing: .06em; line-height: 1.5; }
+.aistep-body { margin-top: clamp(10px, 1.2vw, 16px); font-size: 15px; font-weight: 500; line-height: 2; letter-spacing: .04em; color: #33333a; }
+.aistep .aiuse-tools { list-style: none; padding: 0; margin: clamp(14px, 1.6vw, 20px) 0 0; gap: 10px 20px; }
+.aistep .aiuse-tools li { display: flex; align-items: center; gap: 8px; font-family: var(--en), "Zen Kaku Gothic New", sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--ink); }
+@media (max-width: 900px) {
+  .aistep { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
+}
+
+/* 制作でのAIの使い方：いちばん下に、このサイト自体もAIで作ったことを一言 */
+.aisite { margin-top: clamp(10px, 1.4vw, 20px); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(16px, 2.6vw, 40px); align-items: baseline; background: #fff; border-radius: var(--radius); padding: clamp(20px, 2.6vw, 34px) clamp(22px, 3.4vw, 48px); }
+.aisite-no { font-family: var(--mono), "Zen Kaku Gothic New", sans-serif; font-size: 13px; font-weight: 500; letter-spacing: .08em; line-height: 1.6; color: var(--accent); }
+.aisite-body { font-size: 15px; font-weight: 700; line-height: 2; letter-spacing: .04em; color: var(--ink); }
+@media (max-width: 900px) {
+  .aisite { grid-template-columns: 1fr; gap: 6px; }
+}

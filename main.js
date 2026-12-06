@@ -955,7 +955,14 @@
     var COL = ["#4a3df0", "#eef25f", "#e2575c", "#bdf0e2", "#b9f3a6", "#4a3df0", "#ff8a3c"], GREY = "#6b6f79", INK2 = "#17171c";
     var hash = function (a, b, c) { var n = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return n - Math.floor(n); };
     var resize = function () {
-      d = Math.min(window.devicePixelRatio || 1, 1.5); W = og.clientWidth; H = og.clientHeight;
+      d = Math.min(window.devicePixelRatio || 1, 1.5); W = og.clientWidth;
+      // パソコン：グレーの箱の下を、図形のいちばん下の段のすぐ下で切る（半端に余る高さを、下の余白から引く）
+      og.style.removeProperty("--ogb");
+      if (W > 900) {
+        var u0 = Math.max(30, Math.min(52, W / 26)), rem = og.clientHeight % u0, pb = parseFloat(getComputedStyle(og).paddingBottom) || 0;
+        if (rem > 1 && pb - rem > 0) og.style.setProperty("--ogb", (pb - rem) + "px");
+      }
+      H = og.clientHeight;
       cv.width = Math.round(W * d); cv.height = Math.round(H * d);
       u = Math.max(30, Math.min(52, W / 26));
       // 文字や絵のある場所は避ける（読みやすさを守る）
@@ -994,7 +1001,7 @@
       tacc += dt * (1 + I * 2.2 + vel * 2.2);                                  // 時間の進みも速くなる
       var t = tacc;
       ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
-      var y0 = Math.max(0, Math.floor((-r.top - u) / u)), y1 = Math.min(Math.ceil(H / u), Math.ceil((vh - r.top + u) / u)), cols = Math.ceil(W / u);
+      var y0 = Math.max(0, Math.floor((-r.top - u) / u)), y1 = Math.min(W > 900 ? Math.floor((H + 1) / u) : Math.ceil(H / u), Math.ceil((vh - r.top + u) / u)), cols = Math.ceil(W / u);
       var split = I > .35 ? u * .1 * (I - .35) / .65 * (1 + vel) : 0;
       for (var cy = y0; cy < y1; cy++) for (var cx = 0; cx < cols; cx++) {
         var x = cx * u, y = cy * u;

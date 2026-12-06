@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Shippori+Mincho:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=1211w">
+  <link rel="stylesheet" href="style.css?v=1213r">
 </head>
 <body>
 
@@ -19,6 +19,7 @@
       <a href="#origin">原点</a>
       <a href="#strength">強み</a>
       <a href="#showcase">ポートフォリオ</a>
+      <a href="#ai">AI活用</a>
       <a href="#profile">プロフィール</a>
     </nav>
   </header>
@@ -87,6 +88,53 @@
       </div>
     </section>
 
+    <!-- 制作でのAIの使い方：大きな一文と説明 → 左に写真・右に文章の3段 -->
+    <section class="aiuse" id="ai">
+      <div class="aiuse-panel">
+      <div class="section-head">
+        <h2 class="en">AI Workflow</h2>
+        <p class="ja">制作でのAIの使い方</p>
+      </div>
+      <div class="aiuse-lead">
+        <h3>頭の中で描いた完成形を、<br>AIで速く形にする。</h3>
+        <p>「この企画、この訴求なら、こんなクリエイティブがいい」。まず頭の中で完成の形を描き、それを誰が見ても分かるように、実際の形にします。AIは、そのイメージを速く形にするための手段です。調査と企画はAIで速く進め、何を採るかの判断と、デザインの仕上げは自分で行っています。</p>
+      </div>
+      <ol class="aisteps">
+        <li class="aistep">
+          <figure class="aistep-img"><img src="images/ai-01.jpg" alt="SNSの数字と投稿を分析する画面" width="2048" height="1360" loading="lazy"></figure>
+          <div class="aistep-txt">
+            <p class="aistep-no">STEP 01</p>
+            <h4>調査・分析</h4>
+            <p class="aistep-body">NoimosAIとClaudeで、SNSの投稿と競合アカウントを分析し、伸びている投稿に共通する型をつかみます。その中から、事業の目的とお客さまに合うものを、参考にする型として自分で選びます。</p>
+            <ul class="aiuse-tools" aria-label="使用ツール"><li><img class="aiuse-ic" src="images/tool-noimos.svg" alt="" width="32" height="32" loading="lazy">NoimosAI</li><li><img class="aiuse-ic" src="images/tool-claude.svg" alt="" width="32" height="32" loading="lazy">Claude</li></ul>
+          </div>
+        </li>
+        <li class="aistep">
+          <figure class="aistep-img"><img src="images/ai-02.jpg" alt="構成を書いたノートと、案を並べた付箋" width="2048" height="1360" loading="lazy"></figure>
+          <div class="aistep-txt">
+            <p class="aistep-no">STEP 02</p>
+            <h4>企画・台本</h4>
+            <p class="aistep-body">Claudeで、切り口と台本のたたき台を複数出します。どの案を採るかは、クライアントのブランディングと数値をもとに、自分で判断します。</p>
+            <ul class="aiuse-tools" aria-label="使用ツール"><li><img class="aiuse-ic" src="images/tool-claude.svg" alt="" width="32" height="32" loading="lazy">Claude</li></ul>
+          </div>
+        </li>
+        <li class="aistep">
+          <figure class="aistep-img"><img src="images/ai-03.jpg" alt="広告動画を編集する画面" width="2048" height="1360" loading="lazy"></figure>
+          <div class="aistep-txt">
+            <p class="aistep-no">STEP 03</p>
+            <h4>デザイン・編集</h4>
+            <p class="aistep-body">Higgsfield AIで広告動画の映像を生成し、頭の中のイメージをまず目に見える形にします。ブランドのトンマナは自分で読み取り、色や文字、動きのテンポは、CanvaとAdobeで自分の手で仕上げます。</p>
+            <ul class="aiuse-tools" aria-label="使用ツール"><li><img class="aiuse-ic" src="images/tool-higgsfield.png" alt="" width="32" height="32" loading="lazy">Higgsfield AI</li><li><img class="aiuse-ic" src="images/tool-canva.png" alt="" width="32" height="32" loading="lazy">Canva</li><li><img class="aiuse-ic" src="images/tool-adobe-app.png" alt="" width="32" height="32" loading="lazy">Adobe</li></ul>
+          </div>
+        </li>
+      </ol>
+      <div class="aisite">
+        <p class="aisite-no">THIS SITE</p>
+        <p class="aisite-body">このサイトも、Claudeと対話しながら作りました。構成・文章・デザインは自分で決め、実装をClaudeに任せています。<br>PHPは使用していません。</p>
+      </div>
+      </div>
+    </section>
+
     <section class="section" id="profile">
       <div class="section-head">
         <h2 class="en">Profile</h2>
@@ -101,7 +149,7 @@
     <p class="mono" id="footer-text"></p>
   </footer>
 
-  <script src="content.js?v=1211w"></script>
-  <script src="main.js?v=1211w"></script>
+  <script src="content.js?v=1213r"></script>
+  <script src="main.js?v=1213r"></script>
 </body>
 </html>
