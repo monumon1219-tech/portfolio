@@ -1790,3 +1790,6 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 900px) {
   .aisite { grid-template-columns: 1fr; gap: 6px; }
 }
+
+/* 制作でのAIの使い方：白で塗りつぶさず、ページ共通の「なぞると図形が浮かぶ背景」が見えるようにする */
+.aiuse { background: transparent; }
